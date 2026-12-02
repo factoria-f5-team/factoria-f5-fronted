@@ -1,17 +1,19 @@
-import { Outlet } from 'react-router-dom';
-import { SkipLink } from '../components/common/SkipLink';
-import { PublicHeader } from '../components/public/PublicHeader';
-import { PublicFooter } from '../components/public/PublicFooter';
+import { Outlet } from "react-router-dom";
+import Navbar from "../components/NavBar/Navbar";
+import Footer from "../components/Footer/Footer";
 
-export function PublicLayout() {
+function PublicLayout() {
   return (
-    <div className="flex min-h-screen flex-col">
-      <SkipLink targetId="main-content" />
-      <PublicHeader />
-      <main id="main-content" className="mx-auto w-full max-w-6xl flex-1 p-4">
+    <div className="flex min-h-screen flex-col bg-[#F4F5F7] text-[#111827]">
+      <Navbar />
+
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:py-10">
         <Outlet />
       </main>
-      <PublicFooter />
+
+      <Footer />
     </div>
   );
 }
+
+export default PublicLayout;

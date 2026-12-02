@@ -1,45 +1,38 @@
-import { NavLink } from 'react-router-dom';
-import { ROUTES } from '../../constants/routes';
-import { BrandLogo } from '../common/BrandLogo';
+import { NavLink } from "react-router-dom";
+import NavbarLogo from "../NavBar/NavbarLogo";
 
-const ADMIN_NAV_ITEMS = [
-  { to: ROUTES.ADMIN_ASSETS, label: 'Recursos de Marca' },
-  { to: ROUTES.ADMIN_REVIEW, label: 'Revisión', badge: '0' },
-  { to: ROUTES.ADMIN_TODO, label: 'Lista ToDo' },
-  { to: ROUTES.ADMIN_TEAM, label: 'Equipo' },
-];
+function AdminSidebar({ isOpen, onClose }) {
+  const linkClass = ({ isActive }) =>
+    isActive
+      ? "block rounded-lg bg-gray-100 px-3 py-2 text-sm font-semibold text-[#111827] underline"
+      : "block rounded-lg px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50";
 
-export function AdminSidebar({ id, isOpen, onNavigate }) {
   return (
     <aside
-      id={id}
-      className={`${isOpen ? 'block' : 'hidden'} border-b p-4 md:block md:w-64 md:border-r md:border-b-0`}
+      className={`${
+        isOpen ? "block" : "hidden"
+      } border-b border-gray-200 bg-white p-4 md:block md:w-64 md:border-r md:border-b-0`}
     >
       <div className="mb-6">
-        <BrandLogo to={ROUTES.ADMIN} />
+        <NavbarLogo to="/admin" onClose={onClose} />
       </div>
 
-      <nav aria-label="Panel del equipo">
-        <ul className="space-y-2">
-          {ADMIN_NAV_ITEMS.map(({ to, label, badge }) => (
-            <li key={to}>
-              <NavLink
-                to={to}
-                onClick={onNavigate}
-                className="flex items-center justify-between gap-2 p-2 aria-[current=page]:font-bold aria-[current=page]:underline"
-              >
-                <span>{label}</span>
-                {badge !== undefined && (
-                  <span>
-                    ({badge}
-                    <span className="sr-only"> pendientes</span>)
-                  </span>
-                )}
-              </NavLink>
-            </li>
-          ))}
-        </ul>
+      <nav aria-label="Panel del equipo" className="flex flex-col gap-1">
+        <NavLink to="/admin/assets" onClick={onClose} className={linkClass}>
+          Recursos de Marca
+        </NavLink>
+        <NavLink to="/admin/review" onClick={onClose} className={linkClass}>
+          Revisión (0)
+        </NavLink>
+        <NavLink to="/admin/todo" onClick={onClose} className={linkClass}>
+          Lista ToDo
+        </NavLink>
+        <NavLink to="/admin/team" onClick={onClose} className={linkClass}>
+          Equipo
+        </NavLink>
       </nav>
     </aside>
   );
 }
+
+export default AdminSidebar;

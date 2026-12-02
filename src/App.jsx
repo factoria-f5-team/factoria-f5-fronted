@@ -1,6 +1,6 @@
-import { AppRouter } from './router/AppRouter';
+import AppRouter from "./routes/AppRouter";
 
-export function App() {
+function App() {
   return <AppRouter />;
 }
 

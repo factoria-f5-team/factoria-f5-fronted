@@ -1,43 +1,27 @@
-import { useState } from 'react';
-import { Outlet } from 'react-router-dom';
-import { SkipLink } from '../components/common/SkipLink';
-import { AdminSidebar } from '../components/admin/AdminSidebar';
-import { AdminTopbar } from '../components/admin/AdminTopbar';
+import { useState } from "react";
+import { Outlet } from "react-router-dom";
+import AdminSidebar from "../components/Admin/AdminSidebar";
+import AdminTopbar from "../components/Admin/AdminTopbar";
 
-const SIDEBAR_ID = 'admin-sidebar';
+function AdminLayout() {
+  const [isOpen, setIsOpen] = useState(false);
 
-export function AdminLayout() {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-
-  const handleToggleSidebar = () => {
-    setIsSidebarOpen((prev) => !prev);
-  };
-
-  const handleCloseSidebar = () => {
-    setIsSidebarOpen(false);
-  };
+  const toggleMenu = () => setIsOpen(!isOpen);
+  const closeMenu = () => setIsOpen(false);
 
   return (
-    <div className="flex min-h-screen flex-col md:flex-row">
-      <SkipLink targetId="main-content" />
-
-      <AdminSidebar
-        id={SIDEBAR_ID}
-        isOpen={isSidebarOpen}
-        onNavigate={handleCloseSidebar}
-      />
+    <div className="flex min-h-screen flex-col bg-[#F4F5F7] text-[#111827] md:flex-row">
+      <AdminSidebar isOpen={isOpen} onClose={closeMenu} />
 
       <div className="flex flex-1 flex-col">
-        <AdminTopbar
-          sidebarId={SIDEBAR_ID}
-          isSidebarOpen={isSidebarOpen}
-          onToggleSidebar={handleToggleSidebar}
-        />
+        <AdminTopbar isOpen={isOpen} onToggle={toggleMenu} />
 
-        <main id="main-content" className="flex-1 p-4">
+        <main className="flex-1 p-4 sm:p-6">
           <Outlet />
         </main>
       </div>
     </div>
   );
 }
+
+export default AdminLayout;
