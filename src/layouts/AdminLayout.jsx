@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Outlet } from "react-router-dom";
-import AdminSidebar from "../components/Admin/AdminSidebar";
-import AdminTopbar from "../components/Admin/AdminTopbar";
+import AdminSidebar from "../components/admin/AdminSidebar";
+import AdminTopbar from "../components/admin/AdminTopbar";
 
 function AdminLayout() {
   const [isOpen, setIsOpen] = useState(false);
