@@ -1,10 +1,9 @@
-const sizes = {
+const SIZES = {
   sm: "h-7 w-7 text-xs",
   md: "h-9 w-9 text-sm",
-  lg: "h-12 w-12 text-base",
 };
 
-function initials(name = "") {
+function getInitials(name = "") {
   return name
     .split(" ")
     .filter(Boolean)
@@ -13,19 +12,19 @@ function initials(name = "") {
     .join("");
 }
 
-export default function Avatar({ src, name = "", size = "md", className = "" }) {
-  const box = `${sizes[size]} shrink-0 rounded-full ${className}`;
+/** Avatar circular: imagen si hay `src`, si no las iniciales del nombre. */
+export default function Avatar({ src, name = "", size = "md" }) {
+  const box = `${SIZES[size]} shrink-0 rounded-full`;
 
-  if (src) {
-    return <img src={src} alt={name} className={`${box} object-cover`} />;
-  }
+  if (src) return <img src={src} alt={name} className={`${box} object-cover`} />;
 
   return (
     <span
+      role="img"
       aria-label={name}
       className={`${box} inline-flex items-center justify-center bg-brand/10 font-semibold text-brand`}
     >
-      {initials(name)}
+      {getInitials(name)}
     </span>
   );
 }
