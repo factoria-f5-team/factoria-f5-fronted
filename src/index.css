@@ -1,7 +1,11 @@
 @import "tailwindcss";
 
-/* Base keyboard focus indicator (visual styling will be defined in a later step) */
+body {
+  font-family: "Poppins", sans-serif;
+}
+
+/* Foco visible al navegar con teclado */
 :where(a:any-link, button, input, select, textarea):focus-visible {
-  outline: 2px solid currentColor;
+  outline: 2px solid #fe4702;
   outline-offset: 2px;
 }
