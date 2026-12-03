@@ -1,12 +1,18 @@
 import { useState } from "react";
 import NavbarLogo from "./NavbarLogo";
 import NavbarLinks from "./NavbarLinks";
+import linkedinIcon from "../../assets/social-networks-logo/linkedin-in-brands-solid-full.svg";
+import xIcon from "../../assets/social-networks-logo/x-twitter-brands-solid-full.svg";
+import instagramIcon from "../../assets/social-networks-logo/instagram-brands-solid-full.svg";
+import youtubeIcon from "../../assets/social-networks-logo/youtube-brands-solid-full.svg";
+import facebookIcon from "../../assets/social-networks-logo/facebook-f-brands-solid-full.svg";
 
 const topSocialLinks = [
-  { name: "LinkedIn", href: "https://www.linkedin.com/school/factoriaf5/", label: "in" },
-  { name: "X", href: "https://x.com/factoriaf5", label: "𝕏" },
-  { name: "Instagram", href: "https://www.instagram.com/factoriaf5/", label: "IG" },
-  { name: "YouTube", href: "https://www.youtube.com/@FactoriaF5", label: "YT" },
+  { name: "LinkedIn", href: "https://www.linkedin.com/school/factoriaf5/", icon: linkedinIcon },
+  { name: "X", href: "https://x.com/factoriaf5", icon: xIcon },
+  { name: "Instagram", href: "https://www.instagram.com/factoria_f5/", icon: instagramIcon },
+  { name: "YouTube", href: "https://www.youtube.com/@FactoriaF5", icon: youtubeIcon },
+  { name: "Facebook", href: "https://www.facebook.com/factoriaf5/", icon: facebookIcon },
 ];
 
 function Navbar() {
@@ -17,7 +23,7 @@ function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 bg-white shadow-[0_1px_0_rgba(0,0,0,0.06)]">
-      {/* Barra superior estilo factoriaf5.org */}
+      {/* Barra superior estilo factoriaf5.org (fondo blanco → iconos negros) */}
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 pt-3 text-xs text-[#4a4e57]">
         <span className="font-medium tracking-wide">ES · Portal Interno</span>
 
@@ -29,9 +35,9 @@ function Navbar() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`${social.name} de Factoría F5`}
-              className="font-bold text-[#111827] transition-colors hover:text-[#fe4702]"
+              className="inline-flex items-center justify-center p-1 transition-opacity hover:opacity-70"
             >
-              {social.label}
+              <img src={social.icon} alt="" width="16" height="16" className="h-4 w-4" />
             </a>
           ))}
         </div>

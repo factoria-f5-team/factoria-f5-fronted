@@ -1,5 +1,5 @@
 import Hero from "../components/Home/Hero";
-import PieceTypes from "../components/Home/PieceTypes";
+import BrandResources from "../components/Home/BrandResources";
 import SocialLinks from "../components/Home/SocialLinks";
 import SocialFeed from "../components/Home/SocialFeed";
 
@@ -10,7 +10,7 @@ function Home() {
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         <div className="space-y-4">
-          <PieceTypes />
+          <BrandResources />
           <SocialLinks />
         </div>
 
