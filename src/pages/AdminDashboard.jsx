@@ -77,10 +77,18 @@ function AdminDashboard() {
     }
   }
 
-  function getMemberName(assigneeId) {
-    if (!assigneeId) return "Sin asignar";
-    const found = members.find((m) => String(m.id) === String(assigneeId));
-    return found ? found.name : "Sin asignar";
+  async function handleAssignMember(requestId, memberIdValue) {
+    if (!memberIdValue) return;
+    setError("");
+
+    try {
+      const updated = await updateRequest(requestId, {
+        assignee_id: Number(memberIdValue),
+      });
+      setRequests((prev) => prev.map((item) => (item.id === requestId ? updated : item)));
+    } catch (err) {
+      setError(err.message);
+    }
   }
 
   const todoRequests = requests.filter((item) => item.status !== "pending");
@@ -109,7 +117,10 @@ function AdminDashboard() {
       )}
 
       {!loading && error && (
-        <div role="alert" className="space-y-3 rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">
+        <div
+          role="alert"
+          className="space-y-3 rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-700"
+        >
           <p>{error}</p>
           <button
             type="button"
@@ -179,11 +190,27 @@ function AdminDashboard() {
                         </label>
                       </div>
 
-                      <div className="flex items-center gap-4 text-xs text-gray-500">
+                      <div className="flex flex-wrap items-center gap-3 text-xs text-gray-500">
                         <span>Fecha: {req.due_date}</span>
-                        <span className="font-medium text-[#111827]">
-                          {getMemberName(req.assignee_id)}
-                        </span>
+
+                        <label htmlFor={`dash-assignee-${req.id}`} className="sr-only">
+                          Asignar responsable a {req.title}
+                        </label>
+                        <select
+                          id={`dash-assignee-${req.id}`}
+                          value={req.assignee_id ?? ""}
+                          onChange={(e) => handleAssignMember(req.id, e.target.value)}
+                          className="rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-medium text-[#111827]"
+                        >
+                          <option value="" disabled>
+                            Sin asignar
+                          </option>
+                          {members.map((member) => (
+                            <option key={member.id} value={member.id}>
+                              {member.name}
+                            </option>
+                          ))}
+                        </select>
                       </div>
                     </li>
                   );

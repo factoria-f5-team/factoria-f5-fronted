@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { getRequests, updateRequest, deleteRequest } from "../services/api";
+import { getRequests, getTeamMembers, updateRequest, deleteRequest } from "../services/api";
 
 const typeBadge = {
   poster: { label: "Cartel", style: "bg-teal-100 text-teal-800" },
@@ -15,15 +15,19 @@ const statusOptions = [
 
 function TodoRequests() {
   const [requests, setRequests] = useState([]);
+  const [members, setMembers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
     let active = true;
 
-    getRequests()
-      .then((data) => {
-        if (active) setRequests(data.filter((item) => item.status !== "pending"));
+    Promise.all([getRequests(), getTeamMembers()])
+      .then(([requestsData, membersData]) => {
+        if (active) {
+          setRequests(requestsData.filter((item) => item.status !== "pending"));
+          setMembers(membersData);
+        }
       })
       .catch((err) => {
         if (active) setError(err.message);
@@ -42,8 +46,9 @@ function TodoRequests() {
     setError("");
 
     try {
-      const data = await getRequests();
-      setRequests(data.filter((item) => item.status !== "pending"));
+      const [requestsData, membersData] = await Promise.all([getRequests(), getTeamMembers()]);
+      setRequests(requestsData.filter((item) => item.status !== "pending"));
+      setMembers(membersData);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -56,6 +61,20 @@ function TodoRequests() {
 
     try {
       const updated = await updateRequest(requestId, { status: newStatus });
+      setRequests((prev) => prev.map((item) => (item.id === requestId ? updated : item)));
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function handleAssignMember(requestId, memberIdValue) {
+    if (!memberIdValue) return;
+    setError("");
+
+    try {
+      const updated = await updateRequest(requestId, {
+        assignee_id: Number(memberIdValue),
+      });
       setRequests((prev) => prev.map((item) => (item.id === requestId ? updated : item)));
     } catch (err) {
       setError(err.message);
@@ -81,7 +100,7 @@ function TodoRequests() {
             Lista ToDo — Peticiones Aceptadas
           </h1>
           <p className="text-sm text-gray-600">
-            Gestiona el estado de las piezas aceptadas por el equipo de comunicación.
+            Gestiona el estado y asigna responsables a las piezas aceptadas.
           </p>
         </div>
 
@@ -101,7 +120,10 @@ function TodoRequests() {
       )}
 
       {!loading && error && (
-        <div role="alert" className="space-y-3 rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">
+        <div
+          role="alert"
+          className="space-y-3 rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-700"
+        >
           <p>{error}</p>
           <button
             type="button"
@@ -131,7 +153,7 @@ function TodoRequests() {
             return (
               <li
                 key={req.id}
-                className="flex flex-col justify-between gap-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center"
+                className="flex flex-col justify-between gap-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm lg:flex-row lg:items-center"
               >
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -157,6 +179,27 @@ function TodoRequests() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
+                  {/* Selector de integrante del equipo */}
+                  <label htmlFor={`todo-assignee-${req.id}`} className="sr-only">
+                    Asignar responsable a {req.title}
+                  </label>
+                  <select
+                    id={`todo-assignee-${req.id}`}
+                    value={req.assignee_id ?? ""}
+                    onChange={(e) => handleAssignMember(req.id, e.target.value)}
+                    className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-medium text-[#111827]"
+                  >
+                    <option value="" disabled>
+                      Sin asignar
+                    </option>
+                    {members.map((member) => (
+                      <option key={member.id} value={member.id}>
+                        {member.name}
+                      </option>
+                    ))}
+                  </select>
+
+                  {/* Selector de estado */}
                   <label htmlFor={`status-${req.id}`} className="sr-only">
                     Cambiar estado de {req.title}
                   </label>
