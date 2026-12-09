@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 function NotFound() {
   return (
     <section className="mx-auto max-w-lg space-y-4 rounded-2xl border border-gray-200 bg-white p-8 text-center shadow-sm">
-      <p className="text-sm font-bold text-[#FF4700]">Error 404</p>
+      <p className="text-sm font-bold text-[#fe4702]">Error 404</p>
       <h1 className="text-2xl font-extrabold text-[#111827]">Página no encontrada</h1>
       <p className="text-sm text-gray-600">
         La ruta que buscas no existe dentro del portal de comunicación.
@@ -12,7 +12,7 @@ function NotFound() {
       <div className="flex flex-wrap justify-center gap-3 pt-2">
         <Link
           to="/"
-          className="rounded-lg bg-[#FF4700] px-5 py-2.5 text-sm font-semibold text-white hover:bg-orange-600"
+          className="rounded-lg bg-[#fe4702] px-5 py-2.5 text-sm font-semibold text-white hover:bg-orange-600"
         >
           Volver al inicio
         </Link>

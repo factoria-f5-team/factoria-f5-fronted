@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { createRequest } from "../../services/api";
 
 const pieceTypes = [
   { id: "poster", label: "Cartel" },
@@ -6,66 +7,80 @@ const pieceTypes = [
   { id: "newsletter", label: "Newsletter" },
 ];
 
-// Estilos compartidos por los campos del formulario
 const inputStyle =
-  "min-h-[48px] w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-base text-[#111827] focus:border-[#FF4700] focus:outline-none";
+  "min-h-[48px] w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-base text-[#111827] focus:border-[#fe4702] focus:outline-none";
 
 const labelStyle = "block text-sm font-semibold text-[#111827]";
 
 function RequestForm({ initialType = "poster" }) {
-  // Un estado por cada campo (fácil de leer y mantener)
-  const [pieceType, setPieceType] = useState(initialType);
+  // Un estado por cada campo que espera el schema RequestCreate de FastAPI
+  const [type, setType] = useState(initialType);
   const [title, setTitle] = useState("");
   const [requesterName, setRequesterName] = useState("");
   const [requesterEmail, setRequesterEmail] = useState("");
   const [dueDate, setDueDate] = useState("");
-  const [description, setDescription] = useState("");
-  const [referenceUrl, setReferenceUrl] = useState("");
+  const [briefing, setBriefing] = useState("");
+  const [imageUrl, setImageUrl] = useState("");
 
-  // Estado para el mensaje de error y para saber si ya se envió
+  // Estados de carga, error y envío completado
+  const [isSending, setIsSending] = useState(false);
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
 
-  function handleSubmit(e) {
-    e.preventDefault(); // evita que la página se recargue
+  // Fecha mínima de hoy (FastAPI rechaza fechas pasadas con error 422)
+  const today = new Date().toISOString().split("T")[0];
 
-    // Comprobamos los campos obligatorios
+  async function handleSubmit(e) {
+    e.preventDefault();
+
     if (
       title.trim() === "" ||
       requesterName.trim() === "" ||
       requesterEmail.trim() === "" ||
       dueDate === "" ||
-      description.trim() === ""
+      briefing.trim() === ""
     ) {
       setError("Por favor, rellena todos los campos obligatorios.");
       return;
     }
 
-    if (!requesterEmail.includes("@")) {
+    if (!requesterEmail.includes("@") || requesterEmail.trim().length < 5) {
       setError("El correo electrónico no es válido.");
       return;
     }
 
-    // TODO: Aquí haremos el fetch POST a la API de FastAPI (API_URL + "/requests")
-    console.log({
-      pieceType,
-      title,
-      requesterName,
-      requesterEmail,
-      dueDate,
-      description,
-      referenceUrl,
-    });
+    if (dueDate < today) {
+      setError("La fecha límite no puede ser anterior a hoy.");
+      return;
+    }
 
-    // Limpiamos el formulario y mostramos confirmación
     setError("");
-    setSent(true);
-    setTitle("");
-    setRequesterName("");
-    setRequesterEmail("");
-    setDueDate("");
-    setDescription("");
-    setReferenceUrl("");
+    setIsSending(true);
+
+    try {
+      await createRequest({
+        title: title.trim(),
+        type,
+        briefing: briefing.trim(),
+        due_date: dueDate,
+        requester_name: requesterName.trim(),
+        requester_email: requesterEmail.trim(),
+        image_url: imageUrl.trim() || null,
+        image_public_id: null,
+      });
+
+      setSent(true);
+      setTitle("");
+      setRequesterName("");
+      setRequesterEmail("");
+      setDueDate("");
+      setBriefing("");
+      setImageUrl("");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setIsSending(false);
+    }
   }
 
   return (
@@ -74,19 +89,20 @@ function RequestForm({ initialType = "poster" }) {
         <div role="status" className="space-y-4">
           <p className="text-xl font-bold text-green-700">✓ Petición enviada</p>
           <p className="text-sm text-gray-600">
-            Gracias. El equipo de comunicación revisará tu petición lo antes posible.
+            Tu petición se ha guardado correctamente en el portal. El equipo de comunicación la
+            revisará pronto en la sección de Revisión.
           </p>
           <button
             type="button"
             onClick={() => setSent(false)}
-            className="rounded-lg bg-[#FF4700] px-5 py-2.5 text-sm font-semibold text-white hover:bg-orange-600"
+            className="rounded-lg bg-[#fe4702] px-5 py-2.5 text-sm font-semibold text-white hover:bg-orange-600"
           >
             Enviar otra petición
           </button>
         </div>
       ) : (
         <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
-          {/* Tipo de pieza */}
+          {/* Tipo de pieza (poster | post | newsletter) */}
           <fieldset className="space-y-2">
             <legend className={labelStyle}>Tipo de pieza *</legend>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -94,21 +110,24 @@ function RequestForm({ initialType = "poster" }) {
                 <div
                   key={piece.id}
                   className={`flex items-center gap-2 rounded-xl border p-3 ${
-                    pieceType === piece.id
-                      ? "border-[#FF4700] bg-orange-50"
+                    type === piece.id
+                      ? "border-[#fe4702] bg-orange-50"
                       : "border-gray-300 bg-white"
                   }`}
                 >
                   <input
                     id={`type-${piece.id}`}
                     type="radio"
-                    name="pieceType"
+                    name="type"
                     value={piece.id}
-                    checked={pieceType === piece.id}
-                    onChange={(e) => setPieceType(e.target.value)}
-                    className="h-4 w-4 accent-[#FF4700]"
+                    checked={type === piece.id}
+                    onChange={(e) => setType(e.target.value)}
+                    className="h-4 w-4 accent-[#fe4702]"
                   />
-                  <label htmlFor={`type-${piece.id}`} className="w-full cursor-pointer text-sm font-medium">
+                  <label
+                    htmlFor={`type-${piece.id}`}
+                    className="w-full cursor-pointer text-sm font-medium"
+                  >
                     {piece.label}
                   </label>
                 </div>
@@ -124,6 +143,7 @@ function RequestForm({ initialType = "poster" }) {
             <input
               id="title"
               type="text"
+              maxLength={150}
               placeholder="Ej. Cartel Hackathon Sevilla 2026"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
@@ -140,6 +160,7 @@ function RequestForm({ initialType = "poster" }) {
               <input
                 id="requesterName"
                 type="text"
+                maxLength={120}
                 autoComplete="name"
                 placeholder="Nombre y apellidos"
                 value={requesterName}
@@ -155,6 +176,7 @@ function RequestForm({ initialType = "poster" }) {
               <input
                 id="requesterEmail"
                 type="email"
+                maxLength={160}
                 autoComplete="email"
                 placeholder="nombre@factoriaf5.org"
                 value={requesterEmail}
@@ -172,54 +194,64 @@ function RequestForm({ initialType = "poster" }) {
             <input
               id="dueDate"
               type="date"
+              min={today}
               value={dueDate}
               onChange={(e) => setDueDate(e.target.value)}
               className={inputStyle}
             />
           </div>
 
-          {/* Descripción */}
+          {/* Briefing / detalles */}
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="description" className={labelStyle}>
-              Descripción y detalles *
+            <label htmlFor="briefing" className={labelStyle}>
+              Briefing y detalles *
             </label>
             <textarea
-              id="description"
+              id="briefing"
               rows={4}
-              placeholder="Cuéntanos qué necesitas comunicar..."
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Cuéntanos qué necesitas comunicar, fechas, textos clave..."
+              value={briefing}
+              onChange={(e) => setBriefing(e.target.value)}
               className={inputStyle}
             />
           </div>
 
-          {/* Enlace opcional */}
+          {/* Enlace de imagen de referencia (opcional) */}
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="referenceUrl" className={labelStyle}>
-              Enlace de referencia (opcional)
+            <label htmlFor="imageUrl" className={labelStyle}>
+              Enlace de imagen o referencia (opcional)
             </label>
             <input
-              id="referenceUrl"
+              id="imageUrl"
               type="url"
-              placeholder="https://drive.google.com/..."
-              value={referenceUrl}
-              onChange={(e) => setReferenceUrl(e.target.value)}
+              placeholder="https://..."
+              value={imageUrl}
+              onChange={(e) => setImageUrl(e.target.value)}
               className={inputStyle}
             />
           </div>
 
-          {/* Mensaje de error si falta algún campo */}
+          {/* Mensaje de error */}
           {error && (
-            <p role="alert" className="text-sm font-medium text-red-600">
+            <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm font-medium text-red-700">
               {error}
+            </p>
+          )}
+
+          {/* Aviso de arranque lento de Render mientras envía */}
+          {isSending && (
+            <p role="status" className="text-xs text-gray-500">
+              Enviando a la API... Si el servidor en Render estaba dormido, puede tardar unos
+              segundos.
             </p>
           )}
 
           <button
             type="submit"
-            className="min-h-[48px] rounded-lg bg-[#FF4700] px-6 py-3 text-base font-semibold text-white transition-colors hover:bg-orange-600"
+            disabled={isSending}
+            className="min-h-[48px] rounded-lg bg-[#fe4702] px-6 py-3 text-base font-semibold text-white transition-colors hover:bg-orange-600 disabled:opacity-60"
           >
-            Enviar petición
+            {isSending ? "Enviando petición..." : "Enviar petición"}
           </button>
         </form>
       )}

@@ -15,7 +15,7 @@ function Hero() {
       <div className="pt-1">
         <Link
           to="/request"
-          className="inline-block rounded-lg bg-[#FF4700] px-6 py-3 text-base font-semibold text-white shadow-sm transition-colors hover:bg-orange-600"
+          className="inline-block rounded-lg bg-[#fe4702] px-6 py-3 text-base font-semibold text-white shadow-sm transition-colors hover:bg-orange-600"
         >
           Solicitar una pieza
         </Link>
