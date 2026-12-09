@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { getRequests, updateRequest, deleteRequest } from "../services/api";
+import { getRequests, getTeamMembers, updateRequest, deleteRequest } from "../services/api";
 
 const typeLabels = {
   poster: "Cartel",
@@ -9,6 +9,8 @@ const typeLabels = {
 
 function ReviewRequests() {
   const [requests, setRequests] = useState([]);
+  const [members, setMembers] = useState([]);
+  const [selectedAssignees, setSelectedAssignees] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [actionMessage, setActionMessage] = useState("");
@@ -16,9 +18,12 @@ function ReviewRequests() {
   useEffect(() => {
     let active = true;
 
-    getRequests()
-      .then((data) => {
-        if (active) setRequests(data.filter((item) => item.status === "pending"));
+    Promise.all([getRequests(), getTeamMembers()])
+      .then(([requestsData, membersData]) => {
+        if (active) {
+          setRequests(requestsData.filter((item) => item.status === "pending"));
+          setMembers(membersData);
+        }
       })
       .catch((err) => {
         if (active) setError(err.message);
@@ -37,8 +42,9 @@ function ReviewRequests() {
     setError("");
 
     try {
-      const data = await getRequests();
-      setRequests(data.filter((item) => item.status === "pending"));
+      const [requestsData, membersData] = await Promise.all([getRequests(), getTeamMembers()]);
+      setRequests(requestsData.filter((item) => item.status === "pending"));
+      setMembers(membersData);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -50,8 +56,13 @@ function ReviewRequests() {
     setError("");
     setActionMessage("");
 
+    const chosenMemberId = selectedAssignees[requestId];
+    const payload = chosenMemberId
+      ? { status: "accepted", assignee_id: Number(chosenMemberId) }
+      : { status: "accepted" };
+
     try {
-      await updateRequest(requestId, { status: "accepted" });
+      await updateRequest(requestId, payload);
       setRequests((prev) => prev.filter((item) => item.id !== requestId));
       setActionMessage("Petición aceptada y movida a la Lista ToDo.");
     } catch (err) {
@@ -78,7 +89,7 @@ function ReviewRequests() {
         <div>
           <h1 className="text-2xl font-extrabold text-[#111827]">Revisión de Peticiones</h1>
           <p className="text-sm text-gray-600">
-            Revisa las nuevas solicitudes del portal para aceptarlas o rechazarlas.
+            Revisa las nuevas solicitudes del portal, asigna un responsable y acéptalas o recházalas.
           </p>
         </div>
 
@@ -92,7 +103,10 @@ function ReviewRequests() {
       </div>
 
       {actionMessage && (
-        <p role="status" className="rounded-xl border border-green-200 bg-green-50 p-3 text-sm text-green-800">
+        <p
+          role="status"
+          className="rounded-xl border border-green-200 bg-green-50 p-3 text-sm text-green-800"
+        >
           {actionMessage}
         </p>
       )}
@@ -104,7 +118,10 @@ function ReviewRequests() {
       )}
 
       {!loading && error && (
-        <div role="alert" className="space-y-3 rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">
+        <div
+          role="alert"
+          className="space-y-3 rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-700"
+        >
           <p>{error}</p>
           <button
             type="button"
@@ -161,7 +178,29 @@ function ReviewRequests() {
                 )}
               </div>
 
-              <div className="flex flex-wrap gap-3 pt-2">
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <label htmlFor={`review-assignee-${req.id}`} className="sr-only">
+                  Asignar responsable antes de aceptar {req.title}
+                </label>
+                <select
+                  id={`review-assignee-${req.id}`}
+                  value={selectedAssignees[req.id] || ""}
+                  onChange={(e) =>
+                    setSelectedAssignees((prev) => ({
+                      ...prev,
+                      [req.id]: e.target.value,
+                    }))
+                  }
+                  className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-medium text-[#111827]"
+                >
+                  <option value="">Asignar responsable (opcional)</option>
+                  {members.map((member) => (
+                    <option key={member.id} value={member.id}>
+                      {member.name}
+                    </option>
+                  ))}
+                </select>
+
                 <button
                   type="button"
                   onClick={() => handleAccept(req.id)}
