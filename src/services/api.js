@@ -31,17 +31,19 @@ function getErrorMessage(status, data) {
   return "Ocurrió un error al comunicarse con el servidor. Inténtalo de nuevo.";
 }
 
-// Función base para hacer fetch contra FastAPI
+// Función base para hacer fetch contra FastAPI (soporta JSON y FormData para archivos)
 async function apiFetch(endpoint, options = {}) {
+  const isFormData = options.body instanceof FormData;
+  const headers = isFormData
+    ? { ...options.headers }
+    : { "Content-Type": "application/json", ...options.headers };
+
   let response;
 
   try {
     response = await fetch(`${API_URL}${endpoint}`, {
-      headers: {
-        "Content-Type": "application/json",
-        ...options.headers,
-      },
       ...options,
+      headers,
     });
   } catch {
     throw new Error(
@@ -69,10 +71,11 @@ export function getRequests() {
   return apiFetch("/requests");
 }
 
-export function createRequest(requestData) {
+// FastAPI espera multipart/form-data (Form + File opcional) para subir imagen a Cloudinary
+export function createRequest(formData) {
   return apiFetch("/requests", {
     method: "POST",
-    body: JSON.stringify(requestData),
+    body: formData,
   });
 }
 
@@ -95,10 +98,11 @@ export function getAssets() {
   return apiFetch("/assets");
 }
 
-export function createAsset(assetData) {
+// FastAPI espera multipart/form-data (title, category, file) para subir archivo a Cloudinary
+export function createAsset(formData) {
   return apiFetch("/assets", {
     method: "POST",
-    body: JSON.stringify(assetData),
+    body: formData,
   });
 }
 

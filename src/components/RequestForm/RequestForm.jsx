@@ -13,14 +13,14 @@ const inputStyle =
 const labelStyle = "block text-sm font-semibold text-[#111827]";
 
 function RequestForm({ initialType = "poster" }) {
-  // Un estado por cada campo que espera el schema RequestCreate de FastAPI
+  // Un estado por cada campo que espera POST /requests (multipart/form-data)
   const [type, setType] = useState(initialType);
   const [title, setTitle] = useState("");
   const [requesterName, setRequesterName] = useState("");
   const [requesterEmail, setRequesterEmail] = useState("");
   const [dueDate, setDueDate] = useState("");
   const [briefing, setBriefing] = useState("");
-  const [imageUrl, setImageUrl] = useState("");
+  const [file, setFile] = useState(null);
 
   // Estados de carga, error y envío completado
   const [isSending, setIsSending] = useState(false);
@@ -57,17 +57,20 @@ function RequestForm({ initialType = "poster" }) {
     setError("");
     setIsSending(true);
 
+    // Empaquetamos en FormData porque FastAPI recibe Form(...) y File opcional
+    const formData = new FormData();
+    formData.append("title", title.trim());
+    formData.append("type", type);
+    formData.append("briefing", briefing.trim());
+    formData.append("due_date", dueDate);
+    formData.append("requester_name", requesterName.trim());
+    formData.append("requester_email", requesterEmail.trim());
+    if (file) {
+      formData.append("file", file);
+    }
+
     try {
-      await createRequest({
-        title: title.trim(),
-        type,
-        briefing: briefing.trim(),
-        due_date: dueDate,
-        requester_name: requesterName.trim(),
-        requester_email: requesterEmail.trim(),
-        image_url: imageUrl.trim() || null,
-        image_public_id: null,
-      });
+      await createRequest(formData);
 
       setSent(true);
       setTitle("");
@@ -75,7 +78,7 @@ function RequestForm({ initialType = "poster" }) {
       setRequesterEmail("");
       setDueDate("");
       setBriefing("");
-      setImageUrl("");
+      setFile(null);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -216,19 +219,19 @@ function RequestForm({ initialType = "poster" }) {
             />
           </div>
 
-          {/* Enlace de imagen de referencia (opcional) */}
+          {/* Imagen de referencia opcional (subida real a Cloudinary vía FastAPI) */}
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="imageUrl" className={labelStyle}>
-              Enlace de imagen o referencia (opcional)
+            <label htmlFor="file" className={labelStyle}>
+              Imagen de referencia (opcional)
             </label>
             <input
-              id="imageUrl"
-              type="url"
-              placeholder="https://..."
-              value={imageUrl}
-              onChange={(e) => setImageUrl(e.target.value)}
-              className={inputStyle}
+              id="file"
+              type="file"
+              accept="image/*"
+              onChange={(e) => setFile(e.target.files?.[0] || null)}
+              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-[#111827] file:mr-3 file:rounded-md file:border-0 file:bg-orange-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[#fe4702]"
             />
+            {file && <p className="text-xs text-gray-500">Archivo seleccionado: {file.name}</p>}
           </div>
 
           {/* Mensaje de error */}
