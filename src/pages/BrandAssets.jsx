@@ -17,11 +17,10 @@ function BrandAssets() {
   const [error, setError] = useState("");
   const [showForm, setShowForm] = useState(false);
 
-  // Campos del formulario según AssetCreate de FastAPI
+  // Campos del formulario según POST /assets (multipart/form-data: title, category, file)
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("logo");
-  const [fileUrl, setFileUrl] = useState("");
-  const [publicId, setPublicId] = useState("");
+  const [file, setFile] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
@@ -46,27 +45,26 @@ function BrandAssets() {
   async function handleSubmit(e) {
     e.preventDefault();
 
-    if (title.trim() === "" || fileUrl.trim() === "") {
-      setError("Escribe el título y la URL del recurso.");
+    if (title.trim() === "" || !file) {
+      setError("Escribe el título y selecciona un archivo para subir.");
       return;
     }
 
     setError("");
     setIsSaving(true);
 
+    const formData = new FormData();
+    formData.append("title", title.trim());
+    formData.append("category", category);
+    formData.append("file", file);
+
     try {
-      const created = await createAsset({
-        title: title.trim(),
-        category,
-        file_url: fileUrl.trim(),
-        public_id: publicId.trim() || `asset-${Date.now()}`,
-      });
+      const created = await createAsset(formData);
 
       setAssets((prev) => [created, ...prev]);
       setTitle("");
       setCategory("logo");
-      setFileUrl("");
-      setPublicId("");
+      setFile(null);
       setShowForm(false);
     } catch (err) {
       setError(err.message);
@@ -110,7 +108,7 @@ function BrandAssets() {
         </button>
       </div>
 
-      {/* Formulario para añadir un recurso (POST /assets) */}
+      {/* Formulario para subir un recurso a Cloudinary vía FastAPI (POST /assets) */}
       {showForm && (
         <form
           onSubmit={handleSubmit}
@@ -156,37 +154,18 @@ function BrandAssets() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="space-y-1">
-              <label htmlFor="asset-url" className="block text-xs font-semibold text-[#111827]">
-                URL del archivo (Cloudinary / enlace) *
-              </label>
-              <input
-                id="asset-url"
-                type="url"
-                placeholder="https://res.cloudinary.com/..."
-                value={fileUrl}
-                onChange={(e) => setFileUrl(e.target.value)}
-                className={inputStyle}
-              />
-            </div>
-
-            <div className="space-y-1">
-              <label
-                htmlFor="asset-public-id"
-                className="block text-xs font-semibold text-[#111827]"
-              >
-                Public ID de Cloudinary (opcional)
-              </label>
-              <input
-                id="asset-public-id"
-                type="text"
-                placeholder="Ej. factoria-f5/logo-oficial"
-                value={publicId}
-                onChange={(e) => setPublicId(e.target.value)}
-                className={inputStyle}
-              />
-            </div>
+          <div className="space-y-1">
+            <label htmlFor="asset-file" className="block text-xs font-semibold text-[#111827]">
+              Archivo (imagen o PDF, se sube a Cloudinary) *
+            </label>
+            <input
+              id="asset-file"
+              type="file"
+              accept="image/*,.pdf"
+              onChange={(e) => setFile(e.target.files?.[0] || null)}
+              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-[#111827] file:mr-3 file:rounded-md file:border-0 file:bg-orange-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[#fe4702]"
+            />
+            {file && <p className="text-xs text-gray-500">Archivo seleccionado: {file.name}</p>}
           </div>
 
           <button
@@ -194,7 +173,7 @@ function BrandAssets() {
             disabled={isSaving}
             className="rounded-lg bg-[#fe4702] px-5 py-2.5 text-sm font-semibold text-white hover:bg-orange-600 disabled:opacity-60"
           >
-            {isSaving ? "Guardando..." : "Guardar recurso"}
+            {isSaving ? "Subiendo a Cloudinary..." : "Guardar recurso"}
           </button>
         </form>
       )}
