@@ -1,30 +1,52 @@
+import { useRef } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
 import RequestForm from "../components/RequestForm/RequestForm";
+import { useLanguage } from "../context/LanguageContext";
 
 function NewRequest() {
-  // Leemos ?type=poster|post|newsletter si viene desde una tarjeta de inicio
   const [searchParams] = useSearchParams();
   const typeFromUrl = searchParams.get("type") || "poster";
+  const containerRef = useRef(null);
+  const { t } = useLanguage();
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.from(".gsap-request-item", {
+          y: 22,
+          opacity: 0,
+          duration: 0.45,
+          stagger: 0.1,
+          ease: "power2.out",
+          clearProps: "transform,opacity",
+        });
+      });
+    },
+    { scope: containerRef }
+  );
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
-      <div className="space-y-2">
+    <div ref={containerRef} className="mx-auto max-w-2xl space-y-6">
+      <div className="gsap-request-item space-y-2">
         <Link
           to="/"
-          className="inline-block text-sm font-medium text-gray-600 underline hover:text-[#FF4700]"
+          className="inline-block text-sm font-medium text-gray-600 underline hover:text-[#fe4702] dark:text-gray-300"
         >
-          ← Volver al inicio
+          {t.requestForm.backHome}
         </Link>
 
-        <h1 className="text-2xl font-extrabold text-[#111827] sm:text-3xl">
-          Solicitar una pieza
+        <h1 className="text-2xl font-extrabold text-[#111827] dark:text-white sm:text-3xl">
+          {t.requestForm.pageTitle}
         </h1>
-        <p className="text-sm text-gray-600">
-          Rellena los datos de tu petición. Los campos con * son obligatorios.
-        </p>
+        <p className="text-sm text-gray-600 dark:text-gray-300">{t.requestForm.pageSubtitle}</p>
       </div>
 
-      <RequestForm initialType={typeFromUrl} />
+      <div className="gsap-request-item">
+        <RequestForm initialType={typeFromUrl} />
+      </div>
     </div>
   );
 }

@@ -1,19 +1,23 @@
 import { useState } from "react";
 import { createRequest } from "../../services/api";
-
-const pieceTypes = [
-  { id: "poster", label: "Cartel" },
-  { id: "post", label: "Post Redes" },
-  { id: "newsletter", label: "Newsletter" },
-];
+import { useLanguage } from "../../context/LanguageContext";
+import { useToast } from "../../context/ToastContext";
 
 const inputStyle =
-  "min-h-[48px] w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-base text-[#111827] focus:border-[#fe4702] focus:outline-none";
+  "min-h-[48px] w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-base text-[#111827] focus:border-[#fe4702] focus:outline-none dark:border-gray-600 dark:bg-[#0d1117] dark:text-gray-100";
 
-const labelStyle = "block text-sm font-semibold text-[#111827]";
+const labelStyle = "block text-sm font-semibold text-[#111827] dark:text-gray-100";
 
 function RequestForm({ initialType = "poster" }) {
-  // Un estado por cada campo que espera POST /requests (multipart/form-data)
+  const { t } = useLanguage();
+  const { showToast } = useToast();
+
+  const pieceTypes = [
+    { id: "poster", label: t.requestForm.types.poster },
+    { id: "post", label: t.requestForm.types.post },
+    { id: "newsletter", label: t.requestForm.types.newsletter },
+  ];
+
   const [type, setType] = useState(initialType);
   const [title, setTitle] = useState("");
   const [requesterName, setRequesterName] = useState("");
@@ -22,12 +26,10 @@ function RequestForm({ initialType = "poster" }) {
   const [briefing, setBriefing] = useState("");
   const [file, setFile] = useState(null);
 
-  // Estados de carga, error y envío completado
   const [isSending, setIsSending] = useState(false);
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
 
-  // Fecha mínima de hoy (FastAPI rechaza fechas pasadas con error 422)
   const today = new Date().toISOString().split("T")[0];
 
   async function handleSubmit(e) {
@@ -40,24 +42,23 @@ function RequestForm({ initialType = "poster" }) {
       dueDate === "" ||
       briefing.trim() === ""
     ) {
-      setError("Por favor, rellena todos los campos obligatorios.");
+      setError(t.requestForm.errorRequired);
       return;
     }
 
     if (!requesterEmail.includes("@") || requesterEmail.trim().length < 5) {
-      setError("El correo electrónico no es válido.");
+      setError(t.requestForm.errorEmail);
       return;
     }
 
     if (dueDate < today) {
-      setError("La fecha límite no puede ser anterior a hoy.");
+      setError(t.requestForm.errorPastDate);
       return;
     }
 
     setError("");
     setIsSending(true);
 
-    // Empaquetamos en FormData porque FastAPI recibe Form(...) y File opcional
     const formData = new FormData();
     formData.append("title", title.trim());
     formData.append("type", type);
@@ -73,6 +74,7 @@ function RequestForm({ initialType = "poster" }) {
       await createRequest(formData);
 
       setSent(true);
+      showToast(t.requestForm.toastCreated);
       setTitle("");
       setRequesterName("");
       setRequesterEmail("");
@@ -87,35 +89,33 @@ function RequestForm({ initialType = "poster" }) {
   }
 
   return (
-    <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+    <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-[#161b26]">
       {sent ? (
         <div role="status" className="space-y-4">
-          <p className="text-xl font-bold text-green-700">✓ Petición enviada</p>
-          <p className="text-sm text-gray-600">
-            Tu petición se ha guardado correctamente en el portal. El equipo de comunicación la
-            revisará pronto en la sección de Revisión.
+          <p className="text-xl font-bold text-green-700 dark:text-green-400">
+            {t.requestForm.sentTitle}
           </p>
+          <p className="text-sm text-gray-600 dark:text-gray-300">{t.requestForm.sentBody}</p>
           <button
             type="button"
             onClick={() => setSent(false)}
             className="rounded-lg bg-[#fe4702] px-5 py-2.5 text-sm font-semibold text-white hover:bg-orange-600"
           >
-            Enviar otra petición
+            {t.requestForm.sendAnother}
           </button>
         </div>
       ) : (
         <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
-          {/* Tipo de pieza (poster | post | newsletter) */}
           <fieldset className="space-y-2">
-            <legend className={labelStyle}>Tipo de pieza *</legend>
+            <legend className={labelStyle}>{t.requestForm.pieceType}</legend>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               {pieceTypes.map((piece) => (
                 <div
                   key={piece.id}
                   className={`flex items-center gap-2 rounded-xl border p-3 ${
                     type === piece.id
-                      ? "border-[#fe4702] bg-orange-50"
-                      : "border-gray-300 bg-white"
+                      ? "border-[#fe4702] bg-orange-50 dark:bg-orange-950/30"
+                      : "border-gray-300 bg-white dark:border-gray-600 dark:bg-[#1f2636]"
                   }`}
                 >
                   <input
@@ -129,7 +129,7 @@ function RequestForm({ initialType = "poster" }) {
                   />
                   <label
                     htmlFor={`type-${piece.id}`}
-                    className="w-full cursor-pointer text-sm font-medium"
+                    className="w-full cursor-pointer text-sm font-medium text-[#111827] dark:text-gray-100"
                   >
                     {piece.label}
                   </label>
@@ -138,34 +138,32 @@ function RequestForm({ initialType = "poster" }) {
             </div>
           </fieldset>
 
-          {/* Título */}
           <div className="flex flex-col gap-1.5">
             <label htmlFor="title" className={labelStyle}>
-              Título de la pieza *
+              {t.requestForm.titleLabel}
             </label>
             <input
               id="title"
               type="text"
               maxLength={150}
-              placeholder="Ej. Cartel Hackathon Sevilla 2026"
+              placeholder={t.requestForm.titlePlaceholder}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               className={inputStyle}
             />
           </div>
 
-          {/* Nombre y Correo */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="flex flex-col gap-1.5">
               <label htmlFor="requesterName" className={labelStyle}>
-                Tu nombre *
+                {t.requestForm.nameLabel}
               </label>
               <input
                 id="requesterName"
                 type="text"
                 maxLength={120}
                 autoComplete="name"
-                placeholder="Nombre y apellidos"
+                placeholder={t.requestForm.namePlaceholder}
                 value={requesterName}
                 onChange={(e) => setRequesterName(e.target.value)}
                 className={inputStyle}
@@ -174,14 +172,14 @@ function RequestForm({ initialType = "poster" }) {
 
             <div className="flex flex-col gap-1.5">
               <label htmlFor="requesterEmail" className={labelStyle}>
-                Correo electrónico *
+                {t.requestForm.emailLabel}
               </label>
               <input
                 id="requesterEmail"
                 type="email"
                 maxLength={160}
                 autoComplete="email"
-                placeholder="nombre@factoriaf5.org"
+                placeholder={t.requestForm.emailPlaceholder}
                 value={requesterEmail}
                 onChange={(e) => setRequesterEmail(e.target.value)}
                 className={inputStyle}
@@ -189,10 +187,9 @@ function RequestForm({ initialType = "poster" }) {
             </div>
           </div>
 
-          {/* Fecha límite */}
           <div className="flex flex-col gap-1.5">
             <label htmlFor="dueDate" className={labelStyle}>
-              Fecha límite deseada *
+              {t.requestForm.dueDateLabel}
             </label>
             <input
               id="dueDate"
@@ -204,48 +201,50 @@ function RequestForm({ initialType = "poster" }) {
             />
           </div>
 
-          {/* Briefing / detalles */}
           <div className="flex flex-col gap-1.5">
             <label htmlFor="briefing" className={labelStyle}>
-              Briefing y detalles *
+              {t.requestForm.briefingLabel}
             </label>
             <textarea
               id="briefing"
               rows={4}
-              placeholder="Cuéntanos qué necesitas comunicar, fechas, textos clave..."
+              placeholder={t.requestForm.briefingPlaceholder}
               value={briefing}
               onChange={(e) => setBriefing(e.target.value)}
               className={inputStyle}
             />
           </div>
 
-          {/* Imagen de referencia opcional (subida real a Cloudinary vía FastAPI) */}
           <div className="flex flex-col gap-1.5">
             <label htmlFor="file" className={labelStyle}>
-              Imagen de referencia (opcional)
+              {t.requestForm.fileLabel}
             </label>
             <input
               id="file"
               type="file"
               accept="image/*"
               onChange={(e) => setFile(e.target.files?.[0] || null)}
-              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-[#111827] file:mr-3 file:rounded-md file:border-0 file:bg-orange-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[#fe4702]"
+              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-[#111827] file:mr-3 file:rounded-md file:border-0 file:bg-orange-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[#fe4702] dark:border-gray-600 dark:bg-[#0d1117] dark:text-gray-100 dark:file:bg-orange-950/50"
             />
-            {file && <p className="text-xs text-gray-500">Archivo seleccionado: {file.name}</p>}
+            {file && (
+              <p className="text-xs text-gray-500 dark:text-gray-400">
+                {t.requestForm.fileSelected} {file.name}
+              </p>
+            )}
           </div>
 
-          {/* Mensaje de error */}
           {error && (
-            <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm font-medium text-red-700">
+            <p
+              role="alert"
+              className="rounded-lg bg-red-50 p-3 text-sm font-medium text-red-700 dark:bg-red-950/50 dark:text-red-300"
+            >
               {error}
             </p>
           )}
 
-          {/* Aviso de arranque lento de Render mientras envía */}
           {isSending && (
-            <p role="status" className="text-xs text-gray-500">
-              Enviando a la API... Si el servidor en Render estaba dormido, puede tardar unos
-              segundos.
+            <p role="status" className="text-xs text-gray-500 dark:text-gray-400">
+              {t.requestForm.sendingNotice}
             </p>
           )}
 
@@ -254,7 +253,7 @@ function RequestForm({ initialType = "poster" }) {
             disabled={isSending}
             className="min-h-[48px] rounded-lg bg-[#fe4702] px-6 py-3 text-base font-semibold text-white transition-colors hover:bg-orange-600 disabled:opacity-60"
           >
-            {isSending ? "Enviando petición..." : "Enviar petición"}
+            {isSending ? t.requestForm.sendingBtn : t.requestForm.submitBtn}
           </button>
         </form>
       )}

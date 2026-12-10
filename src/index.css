@@ -1,5 +1,29 @@
 @import "tailwindcss";
 
+/* Modo oscuro automático del navegador + soporte para override manual con <meta name="color-scheme"> */
+@custom-variant dark {
+  &:where(:root:has(> head > meta[name="color-scheme"][content="dark"]) *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not(:has(> head > meta[name="color-scheme"][content="light"])) *) {
+      @slot;
+    }
+  }
+}
+
+:root {
+  color-scheme: light dark;
+  accent-color: #fe4702;
+
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
+}
+
 body {
   font-family: "Poppins", sans-serif;
 }
@@ -8,4 +32,47 @@ body {
 :where(a:any-link, button, input, select, textarea):focus-visible {
   outline: 2px solid #fe4702;
   outline-offset: 2px;
+}
+
+/* Evita scroll del fondo cuando hay un <dialog> modal abierto */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(2px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Resplandor naranja Factoría F5 al pasar el ratón por los botones */
+button:not(:disabled):not(.no-glow),
+.btn-glow {
+  transition:
+    box-shadow 0.25s ease,
+    transform 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+button:not(:disabled):not(.no-glow):hover,
+.btn-glow:hover {
+  box-shadow:
+    0 0 18px rgba(254, 71, 2, 0.5),
+    0 4px 12px rgba(254, 71, 2, 0.25);
+  transform: translateY(-1px);
+}
+
+button:not(:disabled):not(.no-glow):active,
+.btn-glow:active {
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button:not(:disabled):not(.no-glow):hover,
+  .btn-glow:hover {
+    transform: none;
+  }
 }

@@ -14,7 +14,6 @@ function SocialLinks() {
   return (
     <section>
       <h2 className="sr-only">Redes sociales de Factoría F5</h2>
-      {/* Tarjetas blancas → iconos negros para máximo contraste */}
       <div className="grid grid-cols-4 gap-3">
         {socialChannels.map((channel) => (
           <a
@@ -23,9 +22,15 @@ function SocialLinks() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`${channel.name} de Factoría F5`}
-            className="flex h-14 items-center justify-center rounded-2xl border border-gray-200 bg-white shadow-sm transition hover:border-[#fe4702] hover:shadow-md"
+            className="btn-glow flex h-14 items-center justify-center rounded-2xl border border-gray-200 bg-white shadow-sm transition hover:border-[#fe4702] dark:border-gray-700 dark:bg-[#161b26]"
           >
-            <img src={channel.icon} alt="" width="22" height="22" className="h-5 w-5" />
+            <img
+              src={channel.icon}
+              alt=""
+              width="22"
+              height="22"
+              className="h-5 w-5 dark:brightness-0 dark:invert"
+            />
           </a>
         ))}
       </div>
