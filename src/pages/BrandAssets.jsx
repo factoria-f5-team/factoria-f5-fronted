@@ -1,27 +1,32 @@
 import { useState, useEffect } from "react";
 import { getAssets, createAsset, deleteAsset } from "../services/api";
-
-const assetCategories = [
-  { value: "logo", label: "Logotipo" },
-  { value: "template", label: "Plantilla" },
-  { value: "photo", label: "Fotografía" },
-  { value: "guide", label: "Guía de Estilo" },
-];
+import { useLanguage } from "../context/LanguageContext";
+import { useToast } from "../context/ToastContext";
+import ConfirmDialog from "../components/common/ConfirmDialog";
 
 const inputStyle =
-  "min-h-[44px] w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-[#111827] focus:border-[#fe4702] focus:outline-none";
+  "min-h-[44px] w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-[#111827] focus:border-[#fe4702] focus:outline-none dark:border-gray-600 dark:bg-[#0d1117] dark:text-gray-100";
 
 function BrandAssets() {
   const [assets, setAssets] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [showForm, setShowForm] = useState(false);
+  const [assetToDelete, setAssetToDelete] = useState(null);
 
-  // Campos del formulario según POST /assets (multipart/form-data: title, category, file)
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("logo");
   const [file, setFile] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
+  const { t } = useLanguage();
+  const { showToast } = useToast();
+
+  const assetCategories = [
+    { value: "logo", label: t.brandResources.categories.logo },
+    { value: "template", label: t.brandResources.categories.template },
+    { value: "photo", label: t.brandResources.categories.photo },
+    { value: "guide", label: t.brandResources.categories.guide },
+  ];
 
   useEffect(() => {
     let active = true;
@@ -46,7 +51,7 @@ function BrandAssets() {
     e.preventDefault();
 
     if (title.trim() === "" || !file) {
-      setError("Escribe el título y selecciona un archivo para subir.");
+      setError(t.admin.assetErrorRequired);
       return;
     }
 
@@ -66,6 +71,7 @@ function BrandAssets() {
       setCategory("logo");
       setFile(null);
       setShowForm(false);
+      showToast(t.toasts.assetCreated);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -73,30 +79,29 @@ function BrandAssets() {
     }
   }
 
-  async function handleDelete(assetId) {
+  async function confirmDelete() {
+    if (!assetToDelete) return;
+    const target = assetToDelete;
+    setAssetToDelete(null);
     setError("");
 
     try {
-      await deleteAsset(assetId);
-      setAssets((prev) => prev.filter((item) => item.id !== assetId));
+      await deleteAsset(target.id);
+      setAssets((prev) => prev.filter((item) => item.id !== target.id));
+      showToast(t.toasts.assetDeleted);
     } catch (err) {
       setError(err.message);
     }
-  }
-
-  function getCategoryLabel(value) {
-    const found = assetCategories.find((item) => item.value === value);
-    return found ? found.label : value;
   }
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-[#111827]">Recursos de Marca</h1>
-          <p className="text-sm text-gray-600">
-            Administra logotipos, plantillas, fotos y guías oficiales de Factoría F5.
-          </p>
+          <h1 className="text-2xl font-extrabold text-[#111827] dark:text-white">
+            {t.admin.assetsTitle}
+          </h1>
+          <p className="text-sm text-gray-600 dark:text-gray-300">{t.admin.assetsSubtitle}</p>
         </div>
 
         <button
@@ -104,28 +109,31 @@ function BrandAssets() {
           onClick={() => setShowForm(!showForm)}
           className="rounded-lg bg-[#fe4702] px-4 py-2.5 text-sm font-semibold text-white hover:bg-orange-600"
         >
-          {showForm ? "Cerrar formulario" : "+ Subir recurso"}
+          {showForm ? t.admin.closeForm : t.admin.uploadAsset}
         </button>
       </div>
 
-      {/* Formulario para subir un recurso a Cloudinary vía FastAPI (POST /assets) */}
       {showForm && (
         <form
           onSubmit={handleSubmit}
-          className="space-y-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm"
+          className="space-y-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-[#161b26]"
         >
-          <h2 className="text-base font-bold text-[#111827]">Nuevo recurso de marca</h2>
+          <h2 className="text-base font-bold text-[#111827] dark:text-white">
+            {t.admin.newAssetHeading}
+          </h2>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1">
-              <label htmlFor="asset-title" className="block text-xs font-semibold text-[#111827]">
-                Título *
+              <label
+                htmlFor="asset-title"
+                className="block text-xs font-semibold text-[#111827] dark:text-gray-100"
+              >
+                {t.admin.assetTitleLabel}
               </label>
               <input
                 id="asset-title"
                 type="text"
                 maxLength={120}
-                placeholder="Ej. Logotipo Oficial Naranja"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 className={inputStyle}
@@ -135,9 +143,9 @@ function BrandAssets() {
             <div className="space-y-1">
               <label
                 htmlFor="asset-category"
-                className="block text-xs font-semibold text-[#111827]"
+                className="block text-xs font-semibold text-[#111827] dark:text-gray-100"
               >
-                Categoría *
+                {t.admin.assetCategoryLabel}
               </label>
               <select
                 id="asset-category"
@@ -155,17 +163,24 @@ function BrandAssets() {
           </div>
 
           <div className="space-y-1">
-            <label htmlFor="asset-file" className="block text-xs font-semibold text-[#111827]">
-              Archivo (imagen o PDF, se sube a Cloudinary) *
+            <label
+              htmlFor="asset-file"
+              className="block text-xs font-semibold text-[#111827] dark:text-gray-100"
+            >
+              {t.admin.assetFileLabel}
             </label>
             <input
               id="asset-file"
               type="file"
               accept="image/*,.pdf"
               onChange={(e) => setFile(e.target.files?.[0] || null)}
-              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-[#111827] file:mr-3 file:rounded-md file:border-0 file:bg-orange-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[#fe4702]"
+              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-[#111827] file:mr-3 file:rounded-md file:border-0 file:bg-orange-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[#fe4702] dark:border-gray-600 dark:bg-[#0d1117] dark:text-gray-100 dark:file:bg-orange-950/50"
             />
-            {file && <p className="text-xs text-gray-500">Archivo seleccionado: {file.name}</p>}
+            {file && (
+              <p className="text-xs text-gray-500 dark:text-gray-400">
+                {t.requestForm.fileSelected} {file.name}
+              </p>
+            )}
           </div>
 
           <button
@@ -173,27 +188,29 @@ function BrandAssets() {
             disabled={isSaving}
             className="rounded-lg bg-[#fe4702] px-5 py-2.5 text-sm font-semibold text-white hover:bg-orange-600 disabled:opacity-60"
           >
-            {isSaving ? "Subiendo a Cloudinary..." : "Guardar recurso"}
+            {isSaving ? t.admin.savingAsset : t.admin.saveAsset}
           </button>
         </form>
       )}
 
       {error && (
-        <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <div
+          role="alert"
+          className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-800 dark:bg-red-950/50 dark:text-red-300"
+        >
           {error}
         </div>
       )}
 
       {loading && (
-        <p className="rounded-2xl border border-gray-200 bg-white p-6 text-sm text-gray-500">
-          Cargando recursos de marca...
+        <p className="rounded-2xl border border-gray-200 bg-white p-6 text-sm text-gray-500 dark:border-gray-700 dark:bg-[#161b26] dark:text-gray-400">
+          {t.brandResources.loading}
         </p>
       )}
 
       {!loading && assets.length === 0 && !error && (
-        <div className="rounded-2xl border border-gray-200 bg-white p-8 text-center text-sm text-gray-500">
-          Todavía no hay recursos guardados. Pulsa &quot;+ Subir recurso&quot; para añadir el
-          primero.
+        <div className="rounded-2xl border border-gray-200 bg-white p-8 text-center text-sm text-gray-500 dark:border-gray-700 dark:bg-[#161b26] dark:text-gray-400">
+          {t.admin.emptyAssets}
         </div>
       )}
 
@@ -202,9 +219,9 @@ function BrandAssets() {
           {assets.map((asset) => (
             <article
               key={asset.id}
-              className="flex flex-col justify-between gap-3 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm"
+              className="flex flex-col justify-between gap-3 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-[#161b26]"
             >
-              <div className="flex h-36 items-center justify-center overflow-hidden rounded-xl bg-[#F4F5F7]">
+              <div className="flex h-36 items-center justify-center overflow-hidden rounded-xl bg-[#F4F5F7] dark:bg-[#0d1117]">
                 <img
                   src={asset.file_url}
                   alt={asset.title}
@@ -214,9 +231,11 @@ function BrandAssets() {
               </div>
 
               <div className="space-y-1">
-                <h2 className="text-base font-bold text-[#111827]">{asset.title}</h2>
-                <span className="inline-block rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-600">
-                  {getCategoryLabel(asset.category)}
+                <h2 className="text-base font-bold text-[#111827] dark:text-white">
+                  {asset.title}
+                </h2>
+                <span className="inline-block rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+                  {t.brandResources.categories[asset.category] || asset.category}
                 </span>
               </div>
 
@@ -227,21 +246,29 @@ function BrandAssets() {
                   rel="noopener noreferrer"
                   className="text-xs font-semibold text-[#fe4702] hover:underline"
                 >
-                  Abrir / Descargar →
+                  {t.brandResources.viewDownload} →
                 </a>
 
                 <button
                   type="button"
-                  onClick={() => handleDelete(asset.id)}
-                  className="text-xs font-semibold text-red-600 hover:underline"
+                  onClick={() => setAssetToDelete(asset)}
+                  className="text-xs font-semibold text-red-600 hover:underline dark:text-red-400"
                 >
-                  Eliminar
+                  {t.admin.deleteBtn}
                 </button>
               </div>
             </article>
           ))}
         </div>
       )}
+
+      <ConfirmDialog
+        isOpen={Boolean(assetToDelete)}
+        title={t.confirm.deleteAssetTitle}
+        message={assetToDelete ? t.confirm.deleteAssetMsg(assetToDelete.title) : ""}
+        onConfirm={confirmDelete}
+        onCancel={() => setAssetToDelete(null)}
+      />
     </div>
   );
 }

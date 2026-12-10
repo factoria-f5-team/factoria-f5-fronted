@@ -3,6 +3,7 @@ import PublicLayout from "../layouts/PublicLayout";
 import AdminLayout from "../layouts/AdminLayout";
 import Home from "../pages/Home";
 import NewRequest from "../pages/NewRequest";
+import Resources from "../pages/Resources";
 import AdminDashboard from "../pages/AdminDashboard";
 import BrandAssets from "../pages/BrandAssets";
 import ReviewRequests from "../pages/ReviewRequests";
@@ -17,6 +18,7 @@ function AppRouter() {
       <Route element={<PublicLayout />}>
         <Route path="/" element={<Home />} />
         <Route path="/request" element={<NewRequest />} />
+        <Route path="/resources" element={<Resources />} />
         <Route path="*" element={<NotFound />} />
       </Route>
 

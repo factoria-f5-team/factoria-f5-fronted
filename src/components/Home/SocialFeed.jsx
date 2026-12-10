@@ -1,4 +1,7 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
+import { useLanguage } from "../../context/LanguageContext";
 import instagramIcon from "../../assets/social-networks-logo/instagram-brands-solid-full.svg";
 import post1 from "../../assets/instagram/post-1.jpg";
 import post2 from "../../assets/instagram/post-2.jpg";
@@ -7,7 +10,6 @@ import post4 from "../../assets/instagram/post-4.jpg";
 import post5 from "../../assets/instagram/post-5.jpg";
 import post6 from "../../assets/instagram/post-6.jpg";
 
-// Las 6 últimas publicaciones reales de @factoria_f5 en Instagram
 const instagramPosts = [
   {
     id: 1,
@@ -67,20 +69,55 @@ const instagramPosts = [
 
 function SocialFeed() {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [direction, setDirection] = useState(1);
+  const slideRef = useRef(null);
+  const isFirstRender = useRef(true);
+  const { t } = useLanguage();
 
   const currentPost = instagramPosts[currentIndex];
 
+  useGSAP(
+    () => {
+      if (isFirstRender.current) {
+        isFirstRender.current = false;
+        return;
+      }
+
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.fromTo(
+          slideRef.current,
+          { x: direction * 28, opacity: 0 },
+          {
+            x: 0,
+            opacity: 1,
+            duration: 0.35,
+            ease: "power2.out",
+            clearProps: "transform,opacity",
+          }
+        );
+      });
+    },
+    { dependencies: [currentIndex, direction] }
+  );
+
   function handlePrev() {
+    setDirection(-1);
     setCurrentIndex((prev) => (prev === 0 ? instagramPosts.length - 1 : prev - 1));
   }
 
   function handleNext() {
+    setDirection(1);
     setCurrentIndex((prev) => (prev === instagramPosts.length - 1 ? 0 : prev + 1));
   }
 
+  function handleSelectDot(index) {
+    setDirection(index >= currentIndex ? 1 : -1);
+    setCurrentIndex(index);
+  }
+
   return (
-    <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-      {/* Cabecera de la tarjeta @factoria_f5 */}
+    <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-[#161b26]">
       <div className="mb-4 flex items-center justify-between gap-3">
         <a
           href="https://www.instagram.com/factoria_f5/"
@@ -95,20 +132,26 @@ function SocialFeed() {
             F5
           </span>
           <div>
-            <h2 className="text-sm font-bold text-[#111827]">@factoria_f5</h2>
-            <p className="text-xs text-gray-500">Últimas publicaciones en Instagram</p>
+            <h2 className="text-sm font-bold text-[#111827] dark:text-white">@factoria_f5</h2>
+            <p className="text-xs text-gray-500 dark:text-gray-400">{t.socialFeed.subtitle}</p>
           </div>
         </a>
 
-        <img src={instagramIcon} alt="" width="20" height="20" className="h-5 w-5" />
+        <img
+          src={instagramIcon}
+          alt=""
+          width="20"
+          height="20"
+          className="h-5 w-5 dark:brightness-0 dark:invert"
+        />
       </div>
 
-      {/* Tarjeta clicable del carrusel que abre la publicación real en Instagram */}
       <a
+        ref={slideRef}
         href={currentPost.url}
         target="_blank"
         rel="noopener noreferrer"
-        className="group block overflow-hidden rounded-xl border border-gray-200 bg-[#F4F5F7] transition hover:border-[#fe4702]"
+        className="group block overflow-hidden rounded-xl border border-gray-200 bg-[#F4F5F7] transition hover:border-[#fe4702] dark:border-gray-700 dark:bg-[#0d1117]"
       >
         <img
           src={currentPost.image}
@@ -118,30 +161,29 @@ function SocialFeed() {
           className="h-64 w-full object-cover transition duration-300 group-hover:scale-105"
         />
 
-        <div className="space-y-1.5 bg-white p-4">
-          <div className="flex items-center justify-between gap-2 text-xs text-gray-500">
+        <div className="space-y-1.5 bg-white p-4 dark:bg-[#1f2636]">
+          <div className="flex items-center justify-between gap-2 text-xs text-gray-500 dark:text-gray-400">
             <span>{currentPost.date}</span>
             <span>
               {currentIndex + 1} / {instagramPosts.length}
             </span>
           </div>
-          <h3 className="text-sm font-bold text-[#111827]">{currentPost.title}</h3>
-          <p className="text-xs text-gray-600">{currentPost.caption}</p>
+          <h3 className="text-sm font-bold text-[#111827] dark:text-white">{currentPost.title}</h3>
+          <p className="text-xs text-gray-600 dark:text-gray-300">{currentPost.caption}</p>
           <span className="inline-block pt-1 text-xs font-semibold text-[#fe4702] group-hover:underline">
-            Ver publicación en Instagram →
+            {t.socialFeed.viewOnInstagram}
           </span>
         </div>
       </a>
 
-      {/* Controles del carrusel (Anterior / Puntos / Siguiente) */}
       <div className="mt-4 flex items-center justify-between gap-3">
         <button
           type="button"
           onClick={handlePrev}
-          aria-label="Publicación anterior"
-          className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-semibold text-[#111827] transition hover:border-[#fe4702] hover:text-[#fe4702]"
+          aria-label={t.socialFeed.prevAria}
+          className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-[#111827] transition hover:border-[#fe4702] hover:text-[#fe4702] dark:border-gray-600 dark:bg-[#1f2636] dark:text-gray-100"
         >
-          ← Anterior
+          {t.socialFeed.prev}
         </button>
 
         <div className="flex items-center gap-2">
@@ -149,11 +191,13 @@ function SocialFeed() {
             <button
               key={post.id}
               type="button"
-              onClick={() => setCurrentIndex(index)}
-              aria-label={`Ir a la publicación ${index + 1}: ${post.title}`}
+              onClick={() => handleSelectDot(index)}
+              aria-label={`${index + 1}: ${post.title}`}
               aria-current={index === currentIndex ? "true" : undefined}
-              className={`h-2.5 w-2.5 rounded-full transition ${
-                index === currentIndex ? "bg-[#fe4702]" : "bg-gray-300 hover:bg-gray-400"
+              className={`no-glow h-2.5 w-2.5 rounded-full transition ${
+                index === currentIndex
+                  ? "bg-[#fe4702]"
+                  : "bg-gray-300 hover:bg-gray-400 dark:bg-gray-600"
               }`}
             />
           ))}
@@ -162,10 +206,10 @@ function SocialFeed() {
         <button
           type="button"
           onClick={handleNext}
-          aria-label="Siguiente publicación"
-          className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-semibold text-[#111827] transition hover:border-[#fe4702] hover:text-[#fe4702]"
+          aria-label={t.socialFeed.nextAria}
+          className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-[#111827] transition hover:border-[#fe4702] hover:text-[#fe4702] dark:border-gray-600 dark:bg-[#1f2636] dark:text-gray-100"
         >
-          Siguiente →
+          {t.socialFeed.next}
         </button>
       </div>
     </section>
