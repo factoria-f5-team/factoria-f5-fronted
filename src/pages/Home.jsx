@@ -1,10 +1,10 @@
 import { useRef } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-import Hero from "../components/Home/Hero";
-import BrandResources from "../components/Home/BrandResources";
-import SocialLinks from "../components/Home/SocialLinks";
-import SocialFeed from "../components/Home/SocialFeed";
+import Hero from "../components/home/Hero";
+import BrandResources from "../components/home/BrandResources";
+import SocialLinks from "../components/home/SocialLinks";
+import SocialFeed from "../components/home/SocialFeed";
 
 function Home() {
   const containerRef = useRef(null);

@@ -71,7 +71,6 @@ function Navbar() {
         <div className="flex items-center gap-3">
           <LanguageSwitcher />
           <ThemeToggle />
-          <span className="hidden font-medium tracking-wide sm:inline">· {t.nav.portalTag}</span>
         </div>
 
         <div className="flex items-center gap-4">

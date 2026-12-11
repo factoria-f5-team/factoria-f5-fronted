@@ -7,7 +7,6 @@ export const LANGUAGES = [
 export const translations = {
   es: {
     nav: {
-      portalTag: "Portal Interno",
       home: "Inicio",
       request: "Pedir pieza",
       resources: "Recursos",
@@ -225,7 +224,6 @@ export const translations = {
 
   en: {
     nav: {
-      portalTag: "Internal Portal",
       home: "Home",
       request: "Request piece",
       resources: "Resources",
@@ -438,7 +436,6 @@ export const translations = {
 
   ca: {
     nav: {
-      portalTag: "Portal Intern",
       home: "Inici",
       request: "Demanar peça",
       resources: "Recursos",

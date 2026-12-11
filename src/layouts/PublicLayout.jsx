@@ -1,7 +1,7 @@
 import { Outlet } from "react-router-dom";
-import Navbar from "../components/NavBar/Navbar";
-import Footer from "../components/Footer/Footer";
-import CodeRainBackground from "../components/Background/CodeRainBackground";
+import Navbar from "../components/navbar/Navbar";
+import Footer from "../components/footer/Footer";
+import CodeRainBackground from "../components/background/CodeRainBackground";
 
 function PublicLayout() {
   return (

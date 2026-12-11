@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { NavLink } from "react-router-dom";
-import NavbarLogo from "../NavBar/NavbarLogo";
+import NavbarLogo from "../navbar/NavbarLogo";
 import { getRequests } from "../../services/api";
 import { useLanguage } from "../../context/LanguageContext";
 
