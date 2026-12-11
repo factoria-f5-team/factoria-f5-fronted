@@ -33,15 +33,17 @@ function NewRequest() {
       <div className="gsap-request-item space-y-2">
         <Link
           to="/"
-          className="inline-block text-sm font-medium text-gray-600 underline hover:text-[#fe4702] dark:text-gray-300"
+          className="inline-block py-1 text-base font-medium text-gray-600 underline hover:text-[#fe4702] dark:text-gray-300 sm:py-0 sm:text-sm"
         >
           {t.requestForm.backHome}
         </Link>
 
-        <h1 className="text-2xl font-extrabold text-[#111827] dark:text-white sm:text-3xl">
+        <h1 className="text-3xl font-extrabold text-[#111827] dark:text-white">
           {t.requestForm.pageTitle}
         </h1>
-        <p className="text-sm text-gray-600 dark:text-gray-300">{t.requestForm.pageSubtitle}</p>
+        <p className="text-base text-gray-600 dark:text-gray-300 sm:text-sm">
+          {t.requestForm.pageSubtitle}
+        </p>
       </div>
 
       <div className="gsap-request-item">

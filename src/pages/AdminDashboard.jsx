@@ -103,7 +103,7 @@ function AdminDashboard() {
         {pendingCount > 0 && (
           <Link
             to="/admin/review"
-            className="rounded-lg bg-orange-50 px-3 py-1.5 text-xs font-semibold text-[#fe4702] hover:bg-orange-100 dark:bg-orange-950/40"
+            className="inline-flex min-h-[40px] items-center rounded-lg bg-orange-50 px-3.5 py-2 text-sm font-semibold text-[#fe4702] hover:bg-orange-100 dark:bg-orange-950/40 sm:min-h-0 sm:px-3 sm:py-1.5 sm:text-xs"
           >
             {t.admin.pendingBanner(pendingCount)}
           </Link>
@@ -141,7 +141,7 @@ function AdminDashboard() {
               </h2>
               <Link
                 to="/admin/todo"
-                className="text-xs font-semibold text-[#fe4702] hover:underline"
+                className="py-1 text-sm font-semibold text-[#fe4702] hover:underline sm:py-0 sm:text-xs"
               >
                 {t.admin.viewAll}
               </Link>
@@ -183,7 +183,7 @@ function AdminDashboard() {
                         </span>
                         <label
                           htmlFor={`dash-todo-${req.id}`}
-                          className={`cursor-pointer text-sm font-semibold ${
+                          className={`cursor-pointer text-base font-semibold sm:text-sm ${
                             isDone
                               ? "text-gray-400 line-through dark:text-gray-500"
                               : "text-[#111827] dark:text-gray-100"
@@ -193,7 +193,7 @@ function AdminDashboard() {
                         </label>
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-3 text-xs text-gray-500 dark:text-gray-400">
+                      <div className="flex w-full flex-wrap items-center justify-between gap-3 text-sm text-gray-500 dark:text-gray-400 sm:w-auto sm:text-xs">
                         <span>
                           {t.admin.dateLabel} {req.due_date}
                         </span>
@@ -205,7 +205,7 @@ function AdminDashboard() {
                           id={`dash-assignee-${req.id}`}
                           value={req.assignee_id ?? ""}
                           onChange={(e) => handleAssignMember(req.id, e.target.value)}
-                          className="rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-medium text-[#111827] dark:border-gray-600 dark:bg-[#0d1117] dark:text-gray-100"
+                          className="min-h-[44px] rounded-lg border border-gray-300 bg-white px-3 py-2 text-base font-medium text-[#111827] dark:border-gray-600 dark:bg-[#0d1117] dark:text-gray-100 sm:min-h-0 sm:px-2.5 sm:py-1.5 sm:text-xs"
                         >
                           <option value="" disabled>
                             {t.admin.unassigned}
@@ -231,7 +231,7 @@ function AdminDashboard() {
               </h2>
               <Link
                 to="/admin/assets"
-                className="btn-glow rounded-lg bg-[#fe4702] px-4 py-2 text-xs font-semibold text-white hover:bg-orange-600"
+                className="btn-glow inline-flex min-h-[44px] items-center rounded-lg bg-[#fe4702] px-4 py-2 text-sm font-semibold text-white hover:bg-orange-600 sm:min-h-0 sm:text-xs"
               >
                 {t.admin.uploadAsset}
               </Link>

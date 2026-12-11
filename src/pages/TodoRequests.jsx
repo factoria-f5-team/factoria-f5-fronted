@@ -139,7 +139,7 @@ function TodoRequests() {
         <button
           type="button"
           onClick={loadTodo}
-          className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-xs font-semibold text-[#111827] hover:bg-gray-100 dark:border-gray-600 dark:bg-[#161b26] dark:text-gray-100 dark:hover:bg-gray-800"
+          className="min-h-[44px] rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-[#111827] hover:bg-gray-100 dark:border-gray-600 dark:bg-[#161b26] dark:text-gray-100 dark:hover:bg-gray-800 sm:min-h-0 sm:text-xs"
         >
           {t.admin.refresh}
         </button>
@@ -158,7 +158,7 @@ function TodoRequests() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t.admin.searchPlaceholder}
-              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-[#111827] focus:border-[#fe4702] focus:outline-none dark:border-gray-600 dark:bg-[#0d1117] dark:text-gray-100"
+              className="min-h-[44px] w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-base text-[#111827] focus:border-[#fe4702] focus:outline-none dark:border-gray-600 dark:bg-[#0d1117] dark:text-gray-100 sm:min-h-0 sm:text-sm"
             />
           </div>
 
@@ -170,7 +170,7 @@ function TodoRequests() {
               id="todo-type-filter"
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
-              className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-[#111827] dark:border-gray-600 dark:bg-[#0d1117] dark:text-gray-100"
+              className="min-h-[44px] flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-base text-[#111827] dark:border-gray-600 dark:bg-[#0d1117] dark:text-gray-100 sm:min-h-0 sm:flex-none sm:text-sm"
             >
               <option value="all">{t.admin.allTypes}</option>
               <option value="poster">{t.requestForm.types.poster}</option>
@@ -185,7 +185,7 @@ function TodoRequests() {
               id="todo-status-filter"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-[#111827] dark:border-gray-600 dark:bg-[#0d1117] dark:text-gray-100"
+              className="min-h-[44px] flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-base text-[#111827] dark:border-gray-600 dark:bg-[#0d1117] dark:text-gray-100 sm:min-h-0 sm:flex-none sm:text-sm"
             >
               <option value="all">{t.admin.statuses.all}</option>
               {statusOptions.map((option) => (
@@ -199,7 +199,7 @@ function TodoRequests() {
               type="button"
               onClick={() => setSortByDueDate((prev) => !prev)}
               aria-pressed={sortByDueDate}
-              className={`rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
+              className={`min-h-[44px] rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors sm:min-h-0 sm:px-3 sm:text-xs ${
                 sortByDueDate
                   ? "bg-[#fe4702] text-white"
                   : "border border-gray-300 bg-white text-[#111827] hover:border-[#fe4702] hover:text-[#fe4702] dark:border-gray-600 dark:bg-[#1f2636] dark:text-gray-100"
@@ -217,7 +217,7 @@ function TodoRequests() {
                   setStatusFilter("all");
                   setSortByDueDate(false);
                 }}
-                className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-600 hover:border-[#fe4702] hover:text-[#fe4702] dark:border-gray-600 dark:bg-[#1f2636] dark:text-gray-300"
+                className="min-h-[44px] rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm font-semibold text-gray-600 hover:border-[#fe4702] hover:text-[#fe4702] dark:border-gray-600 dark:bg-[#1f2636] dark:text-gray-300 sm:min-h-0 sm:px-3 sm:text-xs"
               >
                 {t.admin.clearFilters}
               </button>
@@ -305,7 +305,7 @@ function TodoRequests() {
                     </div>
 
                     <h2
-                      className={`text-base font-bold ${
+                      className={`text-lg font-bold sm:text-base ${
                         isCompleted
                           ? "text-gray-400 line-through dark:text-gray-500"
                           : "text-[#111827] dark:text-white"
@@ -313,8 +313,10 @@ function TodoRequests() {
                     >
                       {req.title}
                     </h2>
-                    <p className="text-xs text-gray-600 dark:text-gray-300">{req.briefing}</p>
-                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                    <p className="text-sm text-gray-600 dark:text-gray-300 sm:text-xs">
+                      {req.briefing}
+                    </p>
+                    <p className="text-sm text-gray-500 dark:text-gray-400 sm:text-xs">
                       {t.admin.requestedBy} {req.requester_name} ({req.requester_email})
                     </p>
                   </div>
@@ -327,7 +329,7 @@ function TodoRequests() {
                       id={`todo-assignee-${req.id}`}
                       value={req.assignee_id ?? ""}
                       onChange={(e) => handleAssignMember(req.id, e.target.value)}
-                      className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-medium text-[#111827] dark:border-gray-600 dark:bg-[#0d1117] dark:text-gray-100"
+                      className="min-h-[44px] flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-base font-medium text-[#111827] dark:border-gray-600 dark:bg-[#0d1117] dark:text-gray-100 sm:min-h-0 sm:flex-none sm:text-xs"
                     >
                       <option value="" disabled>
                         {t.admin.unassigned}
@@ -346,7 +348,7 @@ function TodoRequests() {
                       id={`status-${req.id}`}
                       value={req.status}
                       onChange={(e) => handleStatusChange(req.id, e.target.value)}
-                      className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-medium text-[#111827] dark:border-gray-600 dark:bg-[#0d1117] dark:text-gray-100"
+                      className="min-h-[44px] flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-base font-medium text-[#111827] dark:border-gray-600 dark:bg-[#0d1117] dark:text-gray-100 sm:min-h-0 sm:flex-none sm:text-xs"
                     >
                       {statusOptions.map((option) => (
                         <option key={option.value} value={option.value}>
@@ -358,7 +360,7 @@ function TodoRequests() {
                     <button
                       type="button"
                       onClick={() => setRequestToDelete(req)}
-                      className="rounded-lg border border-red-300 bg-white px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-50 dark:border-red-800 dark:bg-transparent dark:text-red-400 dark:hover:bg-red-950/40"
+                      className="min-h-[44px] w-full rounded-lg border border-red-300 bg-white px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 dark:border-red-800 dark:bg-transparent dark:text-red-400 dark:hover:bg-red-950/40 sm:min-h-0 sm:w-auto sm:text-xs"
                     >
                       {t.admin.deleteBtn}
                     </button>

@@ -73,7 +73,7 @@ function Footer() {
 
         <hr className="my-8 border-white/30" />
 
-        <ul className="flex justify-center gap-6" aria-label="Redes sociales">
+        <ul className="flex justify-center gap-4 sm:gap-6" aria-label="Redes sociales">
           {footerSocialLinks.map((social) => (
             <li key={social.name}>
               <a
@@ -81,21 +81,21 @@ function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`${social.name} de Factoría F5`}
-                className="inline-flex rounded-md p-1.5 transition-opacity hover:opacity-80 focus-visible:outline-white"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-md transition-opacity hover:opacity-80 focus-visible:outline-white sm:h-auto sm:w-auto sm:p-1.5"
               >
                 <img
                   src={social.icon}
                   alt=""
-                  width="20"
-                  height="20"
-                  className="h-5 w-5 brightness-0 invert"
+                  width="22"
+                  height="22"
+                  className="h-6 w-6 brightness-0 invert sm:h-5 sm:w-5"
                 />
               </a>
             </li>
           ))}
         </ul>
 
-        <ul className="mt-6 flex flex-wrap justify-center gap-x-2 gap-y-1 text-center text-sm sm:text-base">
+        <ul className="mt-6 flex flex-wrap justify-center gap-x-2 gap-y-2 text-center text-base">
           <li>
             {t.footer.rights} {new Date().getFullYear()}
           </li>

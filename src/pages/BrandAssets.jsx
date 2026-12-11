@@ -5,7 +5,7 @@ import { useToast } from "../context/ToastContext";
 import ConfirmDialog from "../components/common/ConfirmDialog";
 
 const inputStyle =
-  "min-h-[44px] w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-[#111827] focus:border-[#fe4702] focus:outline-none dark:border-gray-600 dark:bg-[#0d1117] dark:text-gray-100";
+  "min-h-[48px] w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-base text-[#111827] focus:border-[#fe4702] focus:outline-none dark:border-gray-600 dark:bg-[#0d1117] dark:text-gray-100 sm:min-h-[44px] sm:text-sm";
 
 const filterKeys = ["all", "logo", "template", "photo", "guide"];
 
@@ -159,7 +159,7 @@ function BrandAssets() {
         <button
           type="button"
           onClick={() => setShowForm(!showForm)}
-          className="rounded-lg bg-[#fe4702] px-4 py-2.5 text-sm font-semibold text-white hover:bg-orange-600"
+          className="min-h-[44px] w-full rounded-lg bg-[#fe4702] px-4 py-2.5 text-base font-semibold text-white hover:bg-orange-600 sm:min-h-0 sm:w-auto sm:text-sm"
         >
           {showForm ? t.admin.closeForm : t.admin.uploadAsset}
         </button>
@@ -304,7 +304,7 @@ function BrandAssets() {
           <button
             type="submit"
             disabled={isSaving}
-            className="rounded-lg bg-[#fe4702] px-5 py-2.5 text-sm font-semibold text-white hover:bg-orange-600 disabled:opacity-60"
+            className="min-h-[48px] w-full rounded-lg bg-[#fe4702] px-5 py-2.5 text-base font-semibold text-white hover:bg-orange-600 disabled:opacity-60 sm:min-h-0 sm:w-auto sm:text-sm"
           >
             {isSaving ? t.admin.savingAsset : t.admin.saveAsset}
           </button>
@@ -320,7 +320,7 @@ function BrandAssets() {
               type="button"
               onClick={() => setActiveFilter(key)}
               aria-pressed={activeFilter === key}
-              className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
+              className={`min-h-[40px] rounded-full px-4 py-2 text-sm font-semibold transition-colors sm:min-h-0 sm:py-1.5 sm:text-xs ${
                 activeFilter === key
                   ? "bg-[#fe4702] text-white"
                   : "border border-gray-300 bg-white text-[#111827] hover:border-[#fe4702] hover:text-[#fe4702] dark:border-gray-600 dark:bg-[#161b26] dark:text-gray-100"
@@ -389,7 +389,7 @@ function BrandAssets() {
                   href={asset.file_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-xs font-semibold text-[#fe4702] hover:underline"
+                  className="py-1 text-sm font-semibold text-[#fe4702] hover:underline sm:py-0 sm:text-xs"
                 >
                   {t.brandResources.viewDownload} →
                 </a>
@@ -397,7 +397,7 @@ function BrandAssets() {
                 <button
                   type="button"
                   onClick={() => setAssetToDelete(asset)}
-                  className="text-xs font-semibold text-red-600 hover:underline dark:text-red-400"
+                  className="py-1 text-sm font-semibold text-red-600 hover:underline dark:text-red-400 sm:py-0 sm:text-xs"
                 >
                   {t.admin.deleteBtn}
                 </button>

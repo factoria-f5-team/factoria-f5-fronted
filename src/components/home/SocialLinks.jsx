@@ -27,9 +27,9 @@ function SocialLinks() {
             <img
               src={channel.icon}
               alt=""
-              width="22"
-              height="22"
-              className="h-5 w-5 dark:brightness-0 dark:invert"
+              width="24"
+              height="24"
+              className="h-6 w-6 dark:brightness-0 dark:invert sm:h-5 sm:w-5"
             />
           </a>
         ))}

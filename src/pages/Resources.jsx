@@ -111,7 +111,7 @@ function Resources() {
             type="button"
             onClick={() => setActiveFilter(key)}
             aria-pressed={activeFilter === key}
-            className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+            className={`min-h-[44px] rounded-full px-4 py-2 text-base font-semibold transition-colors sm:min-h-0 sm:text-sm ${
               activeFilter === key
                 ? "bg-[#fe4702] text-white"
                 : "border border-gray-300 bg-white text-[#111827] hover:border-[#fe4702] hover:text-[#fe4702] dark:border-gray-600 dark:bg-[#161b26] dark:text-gray-100"
@@ -169,10 +169,10 @@ function Resources() {
                     <span className="inline-block rounded-full bg-orange-50 px-2.5 py-0.5 text-xs font-semibold text-[#fe4702] dark:bg-orange-950/40">
                       {t.brandResources.categories[asset.category] || asset.category}
                     </span>
-                    <h2 className="text-base font-bold text-[#111827] dark:text-white">
+                    <h2 className="text-lg font-bold text-[#111827] dark:text-white sm:text-base">
                       {asset.title}
                     </h2>
-                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                    <p className="text-sm text-gray-500 dark:text-gray-400 sm:text-xs">
                       {t.brandResources.uploadedOn} {asset.created_at}
                     </p>
                   </div>
@@ -181,7 +181,7 @@ function Resources() {
                     href={asset.file_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="btn-glow inline-flex items-center justify-center rounded-lg bg-[#fe4702] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-orange-600"
+                    className="btn-glow inline-flex min-h-[48px] items-center justify-center rounded-lg bg-[#fe4702] px-4 py-3 text-base font-semibold text-white transition-colors hover:bg-orange-600 sm:min-h-0 sm:py-2.5 sm:text-sm"
                   >
                     {t.brandResources.viewDownload}
                     <span className="sr-only"> {asset.title}</span>

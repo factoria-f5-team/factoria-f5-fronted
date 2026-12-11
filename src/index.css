@@ -24,8 +24,17 @@
   }
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
   font-family: "Poppins", sans-serif;
+  overflow-x: clip;
+}
+
+:where(a, button, input, select, textarea) {
+  touch-action: manipulation;
 }
 
 /* Foco visible al navegar con teclado */

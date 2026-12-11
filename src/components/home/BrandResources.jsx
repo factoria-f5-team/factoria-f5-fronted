@@ -44,10 +44,12 @@ function BrandResources() {
   return (
     <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-[#161b26]">
       <div className="mb-4 flex items-center justify-between gap-2">
-        <h2 className="text-base font-bold text-[#111827] dark:text-white">
+        <h2 className="text-lg font-bold text-[#111827] dark:text-white sm:text-base">
           {t.brandResources.title}
         </h2>
-        <span className="text-xs font-medium text-gray-500 dark:text-gray-400">Factoría F5</span>
+        <span className="text-sm font-medium text-gray-500 dark:text-gray-400 sm:text-xs">
+          Factoría F5
+        </span>
       </div>
 
       {loading && (
@@ -85,7 +87,7 @@ function BrandResources() {
               key={asset.id}
               className="flex flex-col justify-between gap-3 rounded-xl border border-gray-200 bg-white p-3 transition hover:border-[#fe4702] dark:border-gray-700 dark:bg-[#1f2636]"
             >
-              <div className="flex h-28 items-center justify-center overflow-hidden rounded-lg bg-[#F4F5F7] dark:bg-[#0d1117]">
+              <div className="flex h-36 items-center justify-center overflow-hidden rounded-lg bg-[#F4F5F7] dark:bg-[#0d1117] sm:h-28">
                 <img
                   src={asset.file_url}
                   alt={asset.title}
@@ -95,8 +97,10 @@ function BrandResources() {
               </div>
 
               <div className="space-y-2">
-                <h3 className="text-sm font-bold text-[#111827] dark:text-white">{asset.title}</h3>
-                <span className="inline-block rounded-full bg-gray-100 px-2.5 py-0.5 text-[11px] font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+                <h3 className="text-base font-bold text-[#111827] dark:text-white sm:text-sm">
+                  {asset.title}
+                </h3>
+                <span className="inline-block rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-300 sm:text-[11px]">
                   {t.brandResources.categories[asset.category] || asset.category}
                 </span>
 
@@ -105,7 +109,7 @@ function BrandResources() {
                     href={asset.file_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-block text-xs font-semibold text-[#fe4702] hover:underline"
+                    className="inline-block py-1 text-sm font-semibold text-[#fe4702] hover:underline sm:py-0 sm:text-xs"
                   >
                     {t.brandResources.viewDownload} →
                   </a>

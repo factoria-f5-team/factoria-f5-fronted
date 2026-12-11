@@ -5,7 +5,7 @@ import { useToast } from "../context/ToastContext";
 import ConfirmDialog from "../components/common/ConfirmDialog";
 
 const inputStyle =
-  "min-h-[44px] w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-[#111827] focus:border-[#fe4702] focus:outline-none dark:border-gray-600 dark:bg-[#0d1117] dark:text-gray-100";
+  "min-h-[48px] w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-base text-[#111827] focus:border-[#fe4702] focus:outline-none dark:border-gray-600 dark:bg-[#0d1117] dark:text-gray-100 sm:min-h-[44px] sm:text-sm";
 
 function Team() {
   const [members, setMembers] = useState([]);
@@ -158,7 +158,7 @@ function Team() {
         <button
           type="submit"
           disabled={isSaving}
-          className="rounded-lg bg-[#fe4702] px-5 py-2.5 text-sm font-semibold text-white hover:bg-orange-600 disabled:opacity-60"
+          className="min-h-[48px] w-full rounded-lg bg-[#fe4702] px-5 py-2.5 text-base font-semibold text-white hover:bg-orange-600 disabled:opacity-60 sm:min-h-0 sm:w-auto sm:text-sm"
         >
           {isSaving ? t.admin.addingMember : t.admin.addMemberBtn}
         </button>
@@ -193,17 +193,19 @@ function Team() {
               className="flex items-start justify-between gap-3 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-[#161b26]"
             >
               <div className="space-y-1">
-                <h2 className="text-base font-bold text-[#111827] dark:text-white">
+                <h2 className="text-lg font-bold text-[#111827] dark:text-white sm:text-base">
                   {member.name}
                 </h2>
-                <p className="text-xs font-medium text-[#fe4702]">{member.role}</p>
-                <p className="text-xs text-gray-500 dark:text-gray-400">{member.email}</p>
+                <p className="text-sm font-medium text-[#fe4702] sm:text-xs">{member.role}</p>
+                <p className="break-all text-sm text-gray-500 dark:text-gray-400 sm:text-xs">
+                  {member.email}
+                </p>
               </div>
 
               <button
                 type="button"
                 onClick={() => setMemberToDelete(member)}
-                className="text-xs font-semibold text-red-600 hover:underline dark:text-red-400"
+                className="py-1 text-sm font-semibold text-red-600 hover:underline dark:text-red-400 sm:py-0 sm:text-xs"
               >
                 {t.admin.deleteBtn}
               </button>

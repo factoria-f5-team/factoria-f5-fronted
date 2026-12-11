@@ -115,7 +115,7 @@ function ReviewRequests() {
         <button
           type="button"
           onClick={loadRequests}
-          className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-xs font-semibold text-[#111827] hover:bg-gray-100 dark:border-gray-600 dark:bg-[#161b26] dark:text-gray-100 dark:hover:bg-gray-800"
+          className="min-h-[44px] rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-[#111827] hover:bg-gray-100 dark:border-gray-600 dark:bg-[#161b26] dark:text-gray-100 dark:hover:bg-gray-800 sm:min-h-0 sm:text-xs"
         >
           {t.admin.refresh}
         </button>
@@ -134,7 +134,7 @@ function ReviewRequests() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t.admin.searchPlaceholder}
-              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-[#111827] focus:border-[#fe4702] focus:outline-none dark:border-gray-600 dark:bg-[#0d1117] dark:text-gray-100"
+              className="min-h-[44px] w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-base text-[#111827] focus:border-[#fe4702] focus:outline-none dark:border-gray-600 dark:bg-[#0d1117] dark:text-gray-100 sm:min-h-0 sm:text-sm"
             />
           </div>
 
@@ -146,7 +146,7 @@ function ReviewRequests() {
               id="review-type-filter"
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
-              className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-[#111827] dark:border-gray-600 dark:bg-[#0d1117] dark:text-gray-100"
+              className="min-h-[44px] flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-base text-[#111827] dark:border-gray-600 dark:bg-[#0d1117] dark:text-gray-100 sm:min-h-0 sm:flex-none sm:text-sm"
             >
               <option value="all">{t.admin.allTypes}</option>
               <option value="poster">{t.requestForm.types.poster}</option>
@@ -158,7 +158,7 @@ function ReviewRequests() {
               type="button"
               onClick={() => setSortByDueDate((prev) => !prev)}
               aria-pressed={sortByDueDate}
-              className={`rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
+              className={`min-h-[44px] rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors sm:min-h-0 sm:px-3 sm:text-xs ${
                 sortByDueDate
                   ? "bg-[#fe4702] text-white"
                   : "border border-gray-300 bg-white text-[#111827] hover:border-[#fe4702] hover:text-[#fe4702] dark:border-gray-600 dark:bg-[#1f2636] dark:text-gray-100"
@@ -175,7 +175,7 @@ function ReviewRequests() {
                   setTypeFilter("all");
                   setSortByDueDate(false);
                 }}
-                className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-600 hover:border-[#fe4702] hover:text-[#fe4702] dark:border-gray-600 dark:bg-[#1f2636] dark:text-gray-300"
+                className="min-h-[44px] rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm font-semibold text-gray-600 hover:border-[#fe4702] hover:text-[#fe4702] dark:border-gray-600 dark:bg-[#1f2636] dark:text-gray-300 sm:min-h-0 sm:px-3 sm:text-xs"
               >
                 {t.admin.clearFilters}
               </button>
@@ -261,9 +261,9 @@ function ReviewRequests() {
                 </span>
               </div>
 
-              <p className="text-sm text-gray-700 dark:text-gray-300">{req.briefing}</p>
+              <p className="text-base text-gray-700 dark:text-gray-300 sm:text-sm">{req.briefing}</p>
 
-              <div className="flex flex-wrap gap-x-6 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
+              <div className="flex flex-wrap gap-x-6 gap-y-1.5 text-sm text-gray-500 dark:text-gray-400 sm:text-xs">
                 <span>
                   {t.admin.requester}{" "}
                   <strong className="text-[#111827] dark:text-white">{req.requester_name}</strong>
@@ -296,7 +296,7 @@ function ReviewRequests() {
                       [req.id]: e.target.value,
                     }))
                   }
-                  className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-medium text-[#111827] dark:border-gray-600 dark:bg-[#0d1117] dark:text-gray-100"
+                  className="min-h-[44px] w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-base font-medium text-[#111827] dark:border-gray-600 dark:bg-[#0d1117] dark:text-gray-100 sm:min-h-0 sm:w-auto sm:text-xs"
                 >
                   <option value="">{t.admin.assignOptional}</option>
                   {members.map((member) => (
@@ -309,14 +309,14 @@ function ReviewRequests() {
                 <button
                   type="button"
                   onClick={() => handleAccept(req.id)}
-                  className="rounded-lg bg-[#fe4702] px-4 py-2 text-xs font-semibold text-white hover:bg-orange-600"
+                  className="min-h-[44px] flex-1 rounded-lg bg-[#fe4702] px-4 py-2 text-sm font-semibold text-white hover:bg-orange-600 sm:min-h-0 sm:flex-none sm:text-xs"
                 >
                   {t.admin.acceptBtn}
                 </button>
                 <button
                   type="button"
                   onClick={() => setRequestToDelete(req)}
-                  className="rounded-lg border border-red-300 bg-white px-4 py-2 text-xs font-semibold text-red-700 hover:bg-red-50 dark:border-red-800 dark:bg-transparent dark:text-red-400 dark:hover:bg-red-950/40"
+                  className="min-h-[44px] flex-1 rounded-lg border border-red-300 bg-white px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 dark:border-red-800 dark:bg-transparent dark:text-red-400 dark:hover:bg-red-950/40 sm:min-h-0 sm:flex-none sm:text-xs"
                 >
                   {t.admin.rejectBtn}
                 </button>

@@ -19,8 +19,8 @@ function AdminSidebar({ isOpen, onClose }) {
 
   const linkClass = ({ isActive }) =>
     isActive
-      ? "flex items-center justify-between rounded-lg bg-orange-50 px-3 py-2.5 text-sm font-semibold text-[#fe4702] dark:bg-orange-950/40"
-      : "flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-[#111827] dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white";
+      ? "flex min-h-[44px] items-center justify-between rounded-lg bg-orange-50 px-3 py-2.5 text-base font-semibold text-[#fe4702] dark:bg-orange-950/40 md:min-h-0 md:text-sm"
+      : "flex min-h-[44px] items-center justify-between rounded-lg px-3 py-2.5 text-base font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-[#111827] dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white md:min-h-0 md:text-sm";
 
   return (
     <aside

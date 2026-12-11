@@ -132,8 +132,12 @@ function SocialFeed() {
             F5
           </span>
           <div>
-            <h2 className="text-sm font-bold text-[#111827] dark:text-white">@factoria_f5</h2>
-            <p className="text-xs text-gray-500 dark:text-gray-400">{t.socialFeed.subtitle}</p>
+            <h2 className="text-base font-bold text-[#111827] dark:text-white sm:text-sm">
+              @factoria_f5
+            </h2>
+            <p className="text-sm text-gray-500 dark:text-gray-400 sm:text-xs">
+              {t.socialFeed.subtitle}
+            </p>
           </div>
         </a>
 
@@ -161,32 +165,36 @@ function SocialFeed() {
           className="h-64 w-full object-cover transition duration-300 group-hover:scale-105"
         />
 
-        <div className="space-y-1.5 bg-white p-4 dark:bg-[#1f2636]">
-          <div className="flex items-center justify-between gap-2 text-xs text-gray-500 dark:text-gray-400">
+        <div className="space-y-2 bg-white p-4 dark:bg-[#1f2636]">
+          <div className="flex items-center justify-between gap-2 text-sm text-gray-500 dark:text-gray-400 sm:text-xs">
             <span>{currentPost.date}</span>
             <span>
               {currentIndex + 1} / {instagramPosts.length}
             </span>
           </div>
-          <h3 className="text-sm font-bold text-[#111827] dark:text-white">{currentPost.title}</h3>
-          <p className="text-xs text-gray-600 dark:text-gray-300">{currentPost.caption}</p>
-          <span className="inline-block pt-1 text-xs font-semibold text-[#fe4702] group-hover:underline">
+          <h3 className="text-base font-bold text-[#111827] dark:text-white sm:text-sm">
+            {currentPost.title}
+          </h3>
+          <p className="text-sm leading-relaxed text-gray-600 dark:text-gray-300 sm:text-xs">
+            {currentPost.caption}
+          </p>
+          <span className="inline-block pt-1 text-sm font-semibold text-[#fe4702] group-hover:underline sm:text-xs">
             {t.socialFeed.viewOnInstagram}
           </span>
         </div>
       </a>
 
-      <div className="mt-4 flex items-center justify-between gap-3">
+      <div className="mt-4 flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={handlePrev}
           aria-label={t.socialFeed.prevAria}
-          className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-[#111827] transition hover:border-[#fe4702] hover:text-[#fe4702] dark:border-gray-600 dark:bg-[#1f2636] dark:text-gray-100"
+          className="min-h-[44px] rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-[#111827] transition hover:border-[#fe4702] hover:text-[#fe4702] dark:border-gray-600 dark:bg-[#1f2636] dark:text-gray-100 sm:min-h-0 sm:px-3 sm:py-1.5 sm:text-xs"
         >
           {t.socialFeed.prev}
         </button>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1">
           {instagramPosts.map((post, index) => (
             <button
               key={post.id}
@@ -194,12 +202,17 @@ function SocialFeed() {
               onClick={() => handleSelectDot(index)}
               aria-label={`${index + 1}: ${post.title}`}
               aria-current={index === currentIndex ? "true" : undefined}
-              className={`no-glow h-2.5 w-2.5 rounded-full transition ${
-                index === currentIndex
-                  ? "bg-[#fe4702]"
-                  : "bg-gray-300 hover:bg-gray-400 dark:bg-gray-600"
-              }`}
-            />
+              className="no-glow flex h-8 w-6 items-center justify-center sm:h-6 sm:w-5"
+            >
+              <span
+                aria-hidden="true"
+                className={`block h-2.5 w-2.5 rounded-full transition ${
+                  index === currentIndex
+                    ? "bg-[#fe4702]"
+                    : "bg-gray-300 hover:bg-gray-400 dark:bg-gray-600"
+                }`}
+              />
+            </button>
           ))}
         </div>
 
@@ -207,7 +220,7 @@ function SocialFeed() {
           type="button"
           onClick={handleNext}
           aria-label={t.socialFeed.nextAria}
-          className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-[#111827] transition hover:border-[#fe4702] hover:text-[#fe4702] dark:border-gray-600 dark:bg-[#1f2636] dark:text-gray-100"
+          className="min-h-[44px] rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-[#111827] transition hover:border-[#fe4702] hover:text-[#fe4702] dark:border-gray-600 dark:bg-[#1f2636] dark:text-gray-100 sm:min-h-0 sm:px-3 sm:py-1.5 sm:text-xs"
         >
           {t.socialFeed.next}
         </button>

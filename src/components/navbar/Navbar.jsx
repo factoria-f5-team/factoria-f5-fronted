@@ -67,13 +67,13 @@ function Navbar() {
       className="sticky top-0 z-50 bg-white shadow-[0_1px_0_rgba(0,0,0,0.06)] dark:bg-[#161b26] dark:shadow-[0_1px_0_rgba(255,255,255,0.08)]"
     >
       {/* Barra superior con selector ES / CA / EN (igual que factoriaf5.org) y redes */}
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-6 pt-3 text-xs text-[#4a4e57] dark:text-gray-300">
-        <div className="flex items-center gap-3">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 pt-3 text-sm text-[#4a4e57] dark:text-gray-300 sm:px-6 sm:text-xs">
+        <div className="flex w-full items-center justify-between gap-3 sm:w-auto sm:justify-start">
           <LanguageSwitcher />
           <ThemeToggle />
         </div>
 
-        <div className="flex items-center gap-4">
+        <div className="hidden items-center gap-4 sm:flex">
           {topSocialLinks.map((social) => (
             <a
               key={social.name}
@@ -96,7 +96,7 @@ function Navbar() {
       </div>
 
       {/* Barra principal de navegación */}
-      <nav aria-label="Principal" className="mx-auto max-w-6xl px-6">
+      <nav aria-label="Principal" className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex h-20 items-center justify-between">
           <NavbarLogo to="/" onClose={closeMenu} />
 
@@ -107,7 +107,7 @@ function Navbar() {
             onClick={toggleMenu}
             aria-expanded={isOpen}
             aria-label={t.nav.openMenu}
-            className="no-glow flex h-10 w-10 flex-col items-center justify-center gap-1.5 md:hidden"
+            className="no-glow flex h-11 w-11 flex-col items-center justify-center gap-1.5 md:hidden"
           >
             <span
               className={`block h-0.5 w-7 bg-[#020100] transition-all duration-200 dark:bg-white ${
