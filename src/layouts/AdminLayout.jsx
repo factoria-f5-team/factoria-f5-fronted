@@ -4,7 +4,7 @@ import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import AdminSidebar from "../components/admin/AdminSidebar";
 import AdminTopbar from "../components/admin/AdminTopbar";
-import CodeRainBackground from "../components/Background/CodeRainBackground";
+import CodeRainBackground from "../components/background/CodeRainBackground";
 
 function AdminLayout() {
   const [isOpen, setIsOpen] = useState(false);

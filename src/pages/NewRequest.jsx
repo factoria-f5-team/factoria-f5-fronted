@@ -2,7 +2,7 @@ import { useRef } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-import RequestForm from "../components/RequestForm/RequestForm";
+import RequestForm from "../components/request-form/RequestForm";
 import { useLanguage } from "../context/LanguageContext";
 
 function NewRequest() {
